@@ -1,0 +1,13 @@
+{
+  "appId": "com.nabd.crypto",
+  "appName": "نبض",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "minWebViewVersion": 90
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
