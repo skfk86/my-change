@@ -441,6 +441,21 @@
 
   .btn-primary:disabled { opacity:.5; box-shadow:none; }
 
+  /* ===== الإشعارات السعرية ===== */
+  .alert-item {
+    display:flex; align-items:center; justify-content:space-between;
+    background: var(--card2); border:1px solid var(--card-border); border-radius: var(--radius-sm);
+    padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2);
+  }
+  .alert-item.alert-triggered { border-color: rgba(35,166,122,0.4); background: rgba(35,166,122,0.08); }
+  .alert-info { display:flex; align-items:center; gap: var(--sp-2); flex-wrap:wrap; font-size:12.5px; }
+  .alert-direction { color: var(--muted); }
+  .alert-price { font-family:'IBM Plex Mono',monospace; font-weight:700; }
+  .alert-badge { font-size:10px; color: var(--green); font-weight:700; }
+  .alert-remove {
+    background:none; border:none; color: var(--muted); font-size:14px; padding: 2px 6px; flex-shrink:0;
+  }
+
   .select-wrap { position: relative; }
   .select-wrap select {
     width:100%; appearance:none; -webkit-appearance:none;
@@ -532,6 +547,45 @@
     box-shadow: var(--shadow-sm); animation: fadeIn .25s ease both;
   }
   .msg.bot { background: var(--card); border:1px solid var(--card-border); border-bottom-right-radius:4px; }
+
+  /* ===== تنسيق رسائل الذكاء الاصطناعي ===== */
+  .bot-formatted { display:flex; flex-direction:column; gap:4px; }
+  .bot-line { display:block; line-height:1.8; }
+  .bot-spacer { height:6px; display:block; }
+  .bot-hr { border:none; border-top:1px solid var(--card-border); margin:6px 0; }
+
+  .bot-h1 { font-size:15px; font-weight:700; color:var(--accent); margin-bottom:2px; }
+  .bot-h2 { font-size:14px; font-weight:700; color:var(--text); border-bottom:1px solid var(--card-border); padding-bottom:3px; margin-bottom:2px; }
+  .bot-h3 { font-size:13px; font-weight:700; color:var(--accent2); }
+
+  .bot-bullet {
+    display:flex; align-items:flex-start; gap:8px; padding:2px 0;
+  }
+  .bot-bullet-dot {
+    width:6px; height:6px; border-radius:50%; background:var(--accent);
+    flex-shrink:0; margin-top:6px;
+  }
+  .bot-numbered {
+    display:flex; align-items:flex-start; gap:8px; padding:2px 0;
+  }
+  .bot-num {
+    min-width:20px; height:20px; border-radius:50%; background:var(--accent);
+    color:#1c1710; font-size:10px; font-weight:700; display:flex; align-items:center;
+    justify-content:center; flex-shrink:0; margin-top:1px;
+  }
+  .bot-pos { color:var(--green); font-weight:700; font-family:'IBM Plex Mono',monospace; }
+  .bot-neg { color:var(--red); font-weight:700; font-family:'IBM Plex Mono',monospace; }
+  .bot-coin {
+    display:inline-block; background:rgba(212,160,23,0.15); color:var(--accent);
+    font-size:11px; font-weight:700; padding:1px 6px; border-radius:4px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .bot-code {
+    background:var(--card2); color:var(--accent2); font-family:'IBM Plex Mono',monospace;
+    font-size:12px; padding:1px 6px; border-radius:4px; border:1px solid var(--card-border);
+  }
+  .bot-formatted strong { font-weight:700; color:var(--text); }
+  .bot-formatted em { font-style:italic; color:var(--muted); }
   .msg.user { background: var(--accent); color:#1c1710; border-bottom-left-radius:4px; font-weight:500; }
   .msg b { font-weight:700; }
   .msg-time { font-size: 10px; color: var(--muted); margin-top: 3px; font-family:'IBM Plex Mono',monospace; padding: 0 4px; }
@@ -718,7 +772,7 @@
   </div>
   <div id="grid" class="grid" style="display:none;"></div>
   <div class="disclaimer">
-    ⚠️ هذا التطبيق يقدّم تحليل بيانات وأنماط سعرية بغرض المعلومة فقط، وليس توصية استثمارية. قرارات التداول مسؤوليتك الكاملة.
+    بيانات للأغراض المعلوماتية فقط — قرار التداول مسؤوليتك
   </div>
 </div>
 
@@ -746,7 +800,7 @@
         <button class="chip" onclick="sendQuickChat('أفضل عملة صاعدة النهاردة')">أفضل عملة صاعدة اليوم</button>
       </div>
     </div>
-    <p class="chat-hint">🔧 سيتم ربط هذا القسم بـ Groq AI في المرحلة القادمة</p>
+    <p class="chat-hint">⚡ مدعوم بـ Groq AI — llama-3.3-70b</p>
     <div class="chat-input-bar">
       <input id="chat-input" type="text" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك">
       <button id="chat-send-btn" class="chat-send" disabled onclick="sendChatMessage()" aria-label="إرسال">➤</button>
@@ -804,7 +858,8 @@
         </div>
       </div>
       <div style="padding: 4px var(--sp-4) var(--sp-4);">
-        <button class="btn-primary" onclick="showUpgrade()">🔓 الترقية للخطة المدفوعة</button>
+        <!-- زرار الترقية مؤقتاً مخفي — سيُفعَّل مع نظام الدفع لاحقاً -->
+        <!-- <button class="btn-primary" onclick="showUpgrade()">🔓 الترقية للخطة المدفوعة</button> -->
       </div>
     </div>
 
@@ -848,6 +903,44 @@
 
       <div style="padding: var(--sp-3) var(--sp-4);">
         <button class="btn-outline btn-danger" onclick="logout()">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <div class="settings-group" id="notifications-group">
+      <div class="settings-group-title">الإشعارات</div>
+      <div class="settings-row">
+        <div class="settings-row-label">
+          <span class="icon svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+          <div>الإشعارات السعرية<div class="settings-row-sub">تنبيه عند وصول عملة لسعر محدد</div></div>
+        </div>
+        <div class="toggle" id="price-alert-toggle" onclick="togglePriceAlerts()"><div class="toggle-knob"></div></div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-label">
+          <span class="icon svg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          <div>ملخص صباحي<div class="settings-row-sub">تقرير يومي بأبرز تحركات السوق</div></div>
+        </div>
+        <div class="toggle" id="daily-summary-toggle" onclick="toggleDailySummary()"><div class="toggle-knob"></div></div>
+      </div>
+      <div id="price-alerts-panel" class="accordion-panel" style="display:none;">
+        <div class="accordion-inner">
+          <p style="font-size:12px; color:var(--muted); margin-bottom:var(--sp-3);">اختر عملة وحدد السعر المستهدف:</p>
+          <div class="trade-inputs">
+            <div class="trade-input-group">
+              <label>العملة</label>
+              <div class="select-wrap">
+                <select id="alert-coin-select"></select>
+                <span class="select-chevron">▾</span>
+              </div>
+            </div>
+            <div class="trade-input-group">
+              <label>السعر المستهدف ($)</label>
+              <input type="number" id="alert-price" placeholder="0.00" step="any">
+            </div>
+          </div>
+          <button class="btn-primary" style="margin-top:0;" onclick="addPriceAlert()">➕ إضافة تنبيه</button>
+          <div id="active-alerts-list" style="margin-top:var(--sp-3);"></div>
+        </div>
       </div>
     </div>
 
@@ -1061,13 +1154,13 @@ function icon(name, cls) { return `<span class="svg-icon ${cls||''}">${ICONS[nam
 /* ============================================================
    STATE
 ============================================================ */
-const FREE_COIN_LIMIT = 5;
+const FREE_COIN_LIMIT = 30; // مؤقتاً — كل الـ30 عملة مفتوحة لحد ما يكتمل نظام الدفع
 let allCoins = [];
 let previousPrices = {}; // id -> آخر سعر معروف، لعرض وميض عند التحديث
 let currentFilter = 'all';
 let favorites = JSON.parse(localStorage.getItem('cg_favorites') || '[]');
 let currentUser = null; // بيتحدد فعلياً عبر Firebase onAuthStateChanged عند بدء التطبيق
-let isSubscribed = localStorage.getItem('cg_subscribed') === 'true';
+let isSubscribed = true; // مؤقتاً مفتوح — سيُفعَّل نظام الدفع لاحقاً
 let currentDetailCoin = null;
 let currentTF = '1H';
 let historyCache = {}; // coinId -> {prices:[[ts,price]...]}
@@ -1183,7 +1276,7 @@ async function fetchCoins() {
     // نحفظ الأسعار الحالية قبل التحديث عشان نقارن ونعرض وميض عند التغيّر
     allCoins.forEach(c => { previousPrices[c.id] = c.current_price; });
 
-    const res = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=30&page=1&sparkline=true&price_change_percentage=24h');
+    const res = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1&sparkline=true&price_change_percentage=24h');
     if (!res.ok) throw new Error('API error: ' + res.status);
     allCoins = await res.json();
     document.getElementById('skeleton-grid').style.display = 'none';
@@ -1192,6 +1285,11 @@ async function fetchCoins() {
     renderCoins();
     renderTicker();
     setLiveStatus(true);
+    // فحص التنبيهات السعرية بعد كل تحديث للبيانات
+    if (priceAlertEnabled) {
+      checkPriceAlerts();
+      populateAlertCoinSelect();
+    }
   } catch (err) {
     document.getElementById('skeleton-grid').style.display = 'none';
     document.getElementById('status').style.display = 'block';
@@ -1601,7 +1699,7 @@ function renderTradeSetup(candles, currentPrice, isLocked) {
       ${isLocked ? '<button class="unlock-btn" onclick="showUpgrade()">🔓 افتح أداة الصفقة لهذه العملة</button>' : ''}
 
       <div class="trade-disclaimer">
-        ⚠️ محرك قواعد آلي يحلل مؤشرات فنية تاريخية (RSI، الاتجاه، المتوسطات، ATR) ويقترح مستويات ونسبة نجاح تقديرية بناءً عليها — ليس توصية استثمارية أو ضماناً لأي نتيجة. قرار الدخول والمخاطرة مسؤوليتك الكاملة.
+        ⚠️ تحليل تقني آلي — القرار النهائي لك أنت
       </div>
     </div>
   `;
@@ -1740,7 +1838,7 @@ function renderAiTradeResult({ combinedScore, atrCandles, currentPrice, reasonin
       <span class="signal-text">${dirLabel}</span>
       <span class="signal-score">نسبة الثقة: ${confidencePct}%${totalTfCount>1 ? ' · توافق الفريمات: '+agreementPct+'%' : ''}</span>
     </div>
-    <p class="tiny-disclaimer">⚠️ تحليل فني آلي بناءً على مؤشرات تاريخية فقط — لسنا مسؤولين عن أي خسائر مالية ناتجة عن اتخاذ هذه التوصية.</p>
+    <p class="tiny-disclaimer">⚠️ تحليل تقني آلي — القرار النهائي لك</p>
 
     <div class="trade-levels">
       <div class="trade-level-row">
@@ -2084,8 +2182,74 @@ async function renderTimeframeAnalysis() {
 }
 
 /* ============================================================
-   CHAT (stub — سيُربط بـ Groq لاحقاً)
+/* ============================================================
+   CHAT — Groq AI حقيقي مع context بيانات السوق الحالية
 ============================================================ */
+
+// ضع مفتاح Groq هنا — آمن لأنه في الـ client ومش سيرفر
+// الحماية الوحيدة المتاحة: CORS (الطلب يمشي من جهاز المستخدم مباشرة)
+const GROQ_API_KEY = 'YOUR_GROQ_API_KEY'; // ← استبدله بمفتاحك
+
+const chatHistory = [];
+
+function buildMarketContext() {
+  if (!allCoins || allCoins.length === 0) return 'بيانات السوق غير متوفرة حالياً.';
+  const top10 = allCoins.slice(0, 10).map(c => {
+    const change = (c.price_change_percentage_24h || 0).toFixed(2);
+    return `${c.name} (${c.symbol.toUpperCase()}): $${c.current_price?.toLocaleString('en-US') || '?'} | 24h: ${change > 0 ? '+' : ''}${change}%`;
+  }).join('\n');
+  return `أهم 10 عملات حالياً:\n${top10}`;
+}
+
+function buildSystemPrompt() {
+  return `أنت مساعد تحليل العملات الرقمية في تطبيق "نبض". تتحدث بالعربية السودانية/العربية العامية بأسلوب مباشر وثقيل الخبرة.
+
+بياناتك الحالية (${new Date().toLocaleTimeString('ar-EG')}):
+${buildMarketContext()}
+
+قواعدك:
+- أجب بإيجاز ووضوح — أقل من 150 كلمة في الغالب
+- لما يسألك عن عملة بعينها، حللها من البيانات اللي عندك
+- لما يسألك عن استراتيجية، اشرحها بأمثلة بسيطة
+- أضف تنبيهاً مختصراً جداً فقط عند الضرورة، مثل: "القرار النهائي لك"
+- لا تنسخ بيانات نصاً — استخدمها في تحليلك`;
+}
+
+async function callGroqAPI(userMessage) {
+  if (GROQ_API_KEY === 'YOUR_GROQ_API_KEY') {
+    return '⚙️ لم يتم ضبط مفتاح Groq بعد. أضف مفتاحك في المتغير GROQ_API_KEY في الكود.';
+  }
+
+  chatHistory.push({ role: 'user', content: userMessage });
+
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${GROQ_API_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: 'llama-3.3-70b-versatile',
+      max_tokens: 500,
+      temperature: 0.7,
+      messages: [
+        { role: 'system', content: buildSystemPrompt() },
+        ...chatHistory.slice(-10) // آخر 10 رسائل كـ context
+      ]
+    })
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `خطأ ${res.status}`);
+  }
+
+  const data = await res.json();
+  const reply = data.choices?.[0]?.message?.content || 'لم تصلني رسالة من الذكاء الاصطناعي.';
+  chatHistory.push({ role: 'assistant', content: reply });
+  return reply;
+}
+
 function nowTimeLabel() {
   return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 }
@@ -2104,6 +2268,48 @@ function appendUserMessage(text) {
   msgs.scrollTop = msgs.scrollHeight;
 }
 
+function formatBotMessage(text) {
+  // 1) عناوين ## و ###
+  text = text.replace(/^### (.+)$/gm, '<div class="bot-h3">$1</div>');
+  text = text.replace(/^## (.+)$/gm, '<div class="bot-h2">$1</div>');
+  text = text.replace(/^# (.+)$/gm, '<div class="bot-h1">$1</div>');
+
+  // 2) **نص عريض**
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+  // 3) نقاط القائمة (- أو •)
+  text = text.replace(/^[-•]\s+(.+)$/gm, '<div class="bot-bullet"><span class="bot-bullet-dot"></span><span>$1</span></div>');
+
+  // 4) قوائم مرقّمة
+  text = text.replace(/^(\d+)\.\s+(.+)$/gm, '<div class="bot-numbered"><span class="bot-num">$1</span><span>$2</span></div>');
+
+  // 5) تلوين الأرقام الإيجابية والسلبية تلقائياً
+  text = text.replace(/(\+\d+\.?\d*%?)/g, '<span class="bot-pos">$1</span>');
+  text = text.replace(/(-\d+\.?\d*%?)/g, '<span class="bot-neg">$1</span>');
+
+  // 6) تمييز أسماء العملات المعروفة
+  const coins = ['BTC','ETH','BNB','SOL','XRP','DOGE','ADA','AVAX','LINK','DOT','MATIC','TON','TRX','USDT','USDC'];
+  coins.forEach(c => {
+    text = text.replace(new RegExp(`\\b(${c})\\b`, 'g'), '<span class="bot-coin">$1</span>');
+  });
+
+  // 7) `كود` أو نص تقني
+  text = text.replace(/`(.+?)`/g, '<code class="bot-code">$1</code>');
+
+  // 8) سطور فاصلة --- أو ===
+  text = text.replace(/^---+$/gm, '<hr class="bot-hr">');
+
+  // 9) فقرات جديدة
+  text = text.split('\n').map(line => {
+    if (!line.trim()) return '<div class="bot-spacer"></div>';
+    if (line.startsWith('<')) return line; // عناصر HTML موجودة
+    return `<span class="bot-line">${line}</span>`;
+  }).join('');
+
+  return text;
+}
+
 function appendBotMessage(text) {
   const msgs = document.getElementById('chat-messages');
   const row = document.createElement('div');
@@ -2111,7 +2317,7 @@ function appendBotMessage(text) {
   row.innerHTML = `
     <div class="msg-avatar">🤖</div>
     <div class="msg-col">
-      <div class="msg bot">${text}</div>
+      <div class="msg bot bot-formatted">${formatBotMessage(text)}</div>
       <span class="msg-time">${nowTimeLabel()}</span>
     </div>
   `;
@@ -2146,7 +2352,7 @@ function handleChatInputChange() {
   document.getElementById('chat-send-btn').disabled = input.value.trim().length === 0;
 }
 
-function sendChatMessage() {
+async function sendChatMessage() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
   if (!text) return;
@@ -2157,29 +2363,46 @@ function sendChatMessage() {
   appendUserMessage(text);
   input.value = '';
   document.getElementById('chat-send-btn').disabled = true;
-
   showTypingIndicator();
-  setTimeout(() => {
+
+  try {
+    const reply = await callGroqAPI(text);
     hideTypingIndicator();
-    appendBotMessage('🔧 مساعد الذكاء الاصطناعي هيتفعّل قريباً عن طريق <b>Groq API</b>، وقتها هقدر أجاوبك بتحليل حقيقي عن أي عملة أو استراتيجية.');
-  }, 900);
+    appendBotMessage(reply);
+  } catch (err) {
+    hideTypingIndicator();
+    appendBotMessage(`⚠️ تعذّر الاتصال بالذكاء الاصطناعي: ${err.message}`);
+  } finally {
+    document.getElementById('chat-send-btn').disabled = false;
+  }
 }
 function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 document.getElementById('chat-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChatMessage(); });
 document.getElementById('chat-input').addEventListener('input', handleChatInputChange);
 
 /* ============================================================
-   SUBSCRIPTION (OxaPay via Cloudflare Worker)
+   SUBSCRIPTION — Google Play Billing (أندرويد) + OxaPay (ويب/كريبتو)
 ============================================================ */
-// ⚠️ عدّل الرابط ده بعد نشر الـ Worker (oxapay-worker.js) على Cloudflare
+
+// معرّفات المنتجات في Google Play Console — عدّلها بعد ما تضيفهم هناك
+const GP_PRODUCT_IDS = {
+  monthly: 'nabd_monthly',   // subscription product ID في Google Play Console
+  yearly:  'nabd_yearly'     // subscription product ID في Google Play Console
+};
+
+// رابط Worker الخاص بـ OxaPay (بديل للمستخدمين خارج Google Play)
 const WORKER_BASE_URL = 'https://crypto-ai-subscriptions.YOUR-SUBDOMAIN.workers.dev';
 
 const PLAN_LABELS = {
   monthly: { name: 'الاشتراك الشهري', price: '$5' },
-  yearly: { name: 'الاشتراك السنوي', price: '$45' }
+  yearly:  { name: 'الاشتراك السنوي', price: '$45' }
 };
 
 let subPollInterval = null;
+let paymentCountdownInterval = null;
+
+// كشف هل التطبيق شغال داخل Capacitor (أندرويد) أو في المتصفح
+const isNativeApp = () => !!(window.Capacitor?.isNativePlatform?.());
 
 function getDeviceId() {
   let id = localStorage.getItem('cg_device_id');
@@ -2190,8 +2413,25 @@ function getDeviceId() {
   return id;
 }
 
+function setPaymentStatus(html) {
+  document.getElementById('sub-payment-status').innerHTML = html;
+}
+
+function loadingSpinnerHtml(label) {
+  return `
+    <div class="offline-anim" style="width:64px; height:64px; margin-bottom:10px;">
+      <div class="offline-ring"></div><div class="offline-ring"></div><div class="offline-ring"></div>
+      <div class="offline-icon" style="font-size:24px;">💳</div>
+    </div>
+    <div>${label}</div>
+  `;
+}
+
 function showUpgrade() {
   lastFocusedElement = document.activeElement;
+  // لو شغال على أندرويد كـ Native App، نحدّث نص زر الدفع
+  const payBtn = document.querySelector('.plan-pay-btn');
+  if (payBtn) payBtn.textContent = isNativeApp() ? 'الدفع عبر Google Play' : 'الدفع بالعملات الرقمية';
   document.getElementById('sub-modal').classList.add('active');
   document.getElementById('sub-step-plans').style.display = 'block';
   document.getElementById('sub-step-payment').style.display = 'none';
@@ -2211,24 +2451,7 @@ function backToPlans() {
   if (paymentCountdownInterval) { clearInterval(paymentCountdownInterval); paymentCountdownInterval = null; }
 }
 
-let paymentCountdownInterval = null;
-
-function setPaymentStatus(html) {
-  document.getElementById('sub-payment-status').innerHTML = html;
-}
-
-function loadingSpinnerHtml(label) {
-  return `
-    <div class="offline-anim" style="width:64px; height:64px; margin-bottom:10px;">
-      <div class="offline-ring"></div><div class="offline-ring"></div><div class="offline-ring"></div>
-      <div class="offline-icon" style="font-size:24px;">💳</div>
-    </div>
-    <div>${label}</div>
-  `;
-}
-
 async function selectPlan(planId) {
-  // تمييز الخطة المختارة بصرياً
   ['monthly', 'yearly'].forEach(id => {
     const card = document.getElementById('plan-card-' + id);
     const isSelected = id === planId;
@@ -2240,16 +2463,87 @@ async function selectPlan(planId) {
   document.getElementById('sub-step-payment').style.display = 'block';
   document.getElementById('sub-payment-desc').textContent =
     `${PLAN_LABELS[planId].name} — ${PLAN_LABELS[planId].price}`;
-  setPaymentStatus(loadingSpinnerHtml('جاري إنشاء فاتورة الدفع...'));
+  setPaymentStatus(loadingSpinnerHtml('جاري تجهيز الدفع...'));
   document.getElementById('sub-payment-link').style.display = 'none';
   document.getElementById('sub-payment-timer').style.display = 'none';
   if (paymentCountdownInterval) clearInterval(paymentCountdownInterval);
 
+  if (isNativeApp()) {
+    await purchaseViaGooglePlay(planId);
+  } else {
+    await purchaseViaOxaPay(planId);
+  }
+}
+
+/* ======== Google Play Billing ======== */
+async function purchaseViaGooglePlay(planId) {
+  try {
+    const { NativePurchases } = await import('https://cdn.jsdelivr.net/npm/@capgo/native-purchases@latest/dist/esm/index.js');
+    const productId = GP_PRODUCT_IDS[planId];
+
+    setPaymentStatus(loadingSpinnerHtml('جاري جلب بيانات المنتج من Google Play...'));
+
+    // جلب تفاصيل المنتج من Google Play
+    const { products } = await NativePurchases.getProducts({ productIdentifiers: [productId] });
+    if (!products || products.length === 0) throw new Error('المنتج غير متوفر في Google Play — تأكد من إضافته في Google Play Console');
+
+    setPaymentStatus(loadingSpinnerHtml('جاري فتح شاشة الدفع من Google Play...'));
+
+    // فتح شاشة الدفع الأصلية من Google Play
+    const purchase = await NativePurchases.purchaseProduct({ productIdentifier: productId, quantity: 1 });
+
+    if (purchase && purchase.transactionState === 'purchased') {
+      // تفعيل الاشتراك فوراً بعد النجاح
+      activateSubscription();
+    } else {
+      setPaymentStatus('⚠️ تم إلغاء عملية الدفع.');
+    }
+  } catch (err) {
+    console.error('Google Play purchase error:', err);
+    const msg = err.message?.includes('USER_CANCELED') ? 'تم إلغاء الدفع.'
+      : err.message?.includes('ITEM_ALREADY_OWNED') ? 'أنت مشترك بالفعل! جرّب استعادة الاشتراك.'
+      : err.message || 'حصل خطأ في الدفع عبر Google Play';
+    setPaymentStatus(`
+      ❌ ${msg}
+      <button class="btn-outline" style="margin-top:10px;" onclick="backToPlans()">← رجوع</button>
+      ${err.message?.includes('ALREADY') ? '<button class="btn-primary" style="margin-top:8px;" onclick="restoreGooglePlayPurchases()">🔄 استعادة الاشتراك</button>' : ''}
+    `);
+  }
+}
+
+async function restoreGooglePlayPurchases() {
+  try {
+    setPaymentStatus(loadingSpinnerHtml('جاري استعادة الاشتراك من Google Play...'));
+    const { NativePurchases } = await import('https://cdn.jsdelivr.net/npm/@capgo/native-purchases@latest/dist/esm/index.js');
+    const { purchases } = await NativePurchases.restorePurchases();
+    const active = purchases?.find(p => Object.values(GP_PRODUCT_IDS).includes(p.productIdentifier));
+    if (active) { activateSubscription(); }
+    else { setPaymentStatus('⚠️ لم يتم العثور على اشتراك نشط مرتبط بحسابك.'); }
+  } catch (err) {
+    setPaymentStatus('❌ فشلت استعادة الاشتراك: ' + err.message);
+  }
+}
+
+function activateSubscription() {
+  isSubscribed = true;
+  localStorage.setItem('cg_subscribed', 'true');
+  if (subPollInterval) { clearInterval(subPollInterval); subPollInterval = null; }
+  if (paymentCountdownInterval) { clearInterval(paymentCountdownInterval); paymentCountdownInterval = null; }
+  setPaymentStatus(`
+    <div style="font-size:40px; margin-bottom:8px;">🎉</div>
+    <div style="font-weight:700; color:var(--green);">تم تفعيل اشتراكك بنجاح!</div>
+  `);
+  applyAuthState();
+  renderCoins();
+  setTimeout(closeSubModal, 2200);
+}
+
+/* ======== OxaPay (للمتصفح أو خارج Google Play) ======== */
+async function purchaseViaOxaPay(planId) {
   if (WORKER_BASE_URL.includes('YOUR-SUBDOMAIN')) {
     setPaymentStatus('⚠️ لسه ما تم نشر الـ Worker. راجع ملف oxapay-worker.js وعدّل WORKER_BASE_URL في الكود.');
     return;
   }
-
   try {
     const res = await fetch(`${WORKER_BASE_URL}/create-invoice`, {
       method: 'POST',
@@ -2258,12 +2552,10 @@ async function selectPlan(planId) {
     });
     const data = await res.json();
     if (!res.ok || !data.paymentUrl) throw new Error(data.error || 'فشل إنشاء الفاتورة');
-
     setPaymentStatus('✅ الفاتورة جاهزة — اضغط للدفع بالأسفل');
     const linkBtn = document.getElementById('sub-payment-link');
     linkBtn.href = data.paymentUrl;
     linkBtn.style.display = 'block';
-
     if (data.expiresAt) startPaymentCountdown(data.expiresAt);
     startPollingSubscription();
   } catch (err) {
@@ -2275,14 +2567,9 @@ function startPaymentCountdown(expiresAtISO) {
   const timerEl = document.getElementById('sub-payment-timer');
   timerEl.style.display = 'block';
   const expiresAt = new Date(expiresAtISO).getTime();
-
   function tick() {
     const remaining = expiresAt - Date.now();
-    if (remaining <= 0) {
-      timerEl.textContent = '⏱️ انتهت صلاحية الفاتورة — ارجع واختر الخطة تاني';
-      clearInterval(paymentCountdownInterval);
-      return;
-    }
+    if (remaining <= 0) { timerEl.textContent = '⏱️ انتهت صلاحية الفاتورة — ارجع واختر الخطة تاني'; clearInterval(paymentCountdownInterval); return; }
     const mins = Math.floor(remaining / 60000);
     const secs = Math.floor((remaining % 60000) / 1000);
     timerEl.textContent = `⏱️ صلاحية الفاتورة: ${mins}:${String(secs).padStart(2, '0')}`;
@@ -2297,40 +2584,35 @@ function startPollingSubscription() {
     try {
       const res = await fetch(`${WORKER_BASE_URL}/check-status?deviceId=${getDeviceId()}`);
       const data = await res.json();
-      if (data.subscribed) {
-        isSubscribed = true;
-        localStorage.setItem('cg_subscribed', 'true');
-        clearInterval(subPollInterval);
-        subPollInterval = null;
-        if (paymentCountdownInterval) { clearInterval(paymentCountdownInterval); paymentCountdownInterval = null; }
-        document.getElementById('sub-payment-timer').style.display = 'none';
-        document.getElementById('sub-payment-link').style.display = 'none';
-        setPaymentStatus(`
-          <div style="font-size:40px; margin-bottom:8px;">🎉</div>
-          <div style="font-weight:700; color:var(--green);">تم تفعيل اشتراكك بنجاح!</div>
-        `);
-        applyAuthState();
-        renderCoins();
-        setTimeout(closeSubModal, 2200);
-      }
-    } catch (e) { /* تجاهل أخطاء الشبكة المؤقتة أثناء الاستطلاع */ }
+      if (data.subscribed) activateSubscription();
+    } catch (e) {}
   }, 6000);
 }
 
-// نتحقق من حالة الاشتراك عند فتح التطبيق (لو الجهاز مشترك بالفعل)
 async function checkSubscriptionOnLoad() {
-  if (WORKER_BASE_URL.includes('YOUR-SUBDOMAIN')) return;
-  try {
-    const res = await fetch(`${WORKER_BASE_URL}/check-status?deviceId=${getDeviceId()}`);
-    const data = await res.json();
-    isSubscribed = !!data.subscribed;
-    localStorage.setItem('cg_subscribed', isSubscribed ? 'true' : 'false');
-    applyAuthState();
-  } catch (e) { /* تجاهل — نعتمد على القيمة المخزنة محلياً */ }
+  // أولاً: جرّب استعادة اشتراك Google Play لو شغال على أندرويد
+  if (isNativeApp()) {
+    try {
+      const { NativePurchases } = await import('https://cdn.jsdelivr.net/npm/@capgo/native-purchases@latest/dist/esm/index.js');
+      const { purchases } = await NativePurchases.restorePurchases();
+      const active = purchases?.find(p => Object.values(GP_PRODUCT_IDS).includes(p.productIdentifier) && p.transactionState === 'purchased');
+      if (active) { isSubscribed = true; localStorage.setItem('cg_subscribed', 'true'); applyAuthState(); return; }
+    } catch (e) { console.log('GP restore on load:', e.message); }
+  }
+  // ثانياً: تحقق من OxaPay Worker
+  if (!WORKER_BASE_URL.includes('YOUR-SUBDOMAIN')) {
+    try {
+      const res = await fetch(`${WORKER_BASE_URL}/check-status?deviceId=${getDeviceId()}`);
+      const data = await res.json();
+      isSubscribed = !!data.subscribed;
+      localStorage.setItem('cg_subscribed', isSubscribed ? 'true' : 'false');
+      applyAuthState();
+    } catch (e) {}
+  }
 }
 
 /* ============================================================
-   AUTH (mock — سيُربط بـ Supabase/Firebase لاحقاً)
+   AUTH (Firebase)
 ============================================================ */
 /* ============================================================
    ربط الأزرار بـ Firebase الحقيقي (بدل الـ mock)
@@ -2534,6 +2816,192 @@ function toggleAccordion(panelId) {
   btn.setAttribute('aria-expanded', String(!isOpen));
 }
 
+/* ============================================================
+   الإشعارات — Local Notifications عبر Capacitor
+   + Web Notifications كـ fallback في المتصفح
+============================================================ */
+let priceAlerts = JSON.parse(localStorage.getItem('nabd_price_alerts') || '[]');
+let priceAlertEnabled = localStorage.getItem('nabd_price_alerts_on') === 'true';
+let dailySummaryEnabled = localStorage.getItem('nabd_daily_summary_on') === 'true';
+let alertCheckInterval = null;
+
+async function requestNotificationPermission() {
+  if (isNativeApp()) {
+    try {
+      const { LocalNotifications } = await import('https://cdn.jsdelivr.net/npm/@capacitor/local-notifications@latest/dist/esm/index.js');
+      const perm = await LocalNotifications.requestPermissions();
+      return perm.display === 'granted';
+    } catch (e) { return false; }
+  } else if ('Notification' in window) {
+    const perm = await Notification.requestPermission();
+    return perm === 'granted';
+  }
+  return false;
+}
+
+async function sendLocalNotification(title, body, id = Date.now()) {
+  if (isNativeApp()) {
+    try {
+      const { LocalNotifications } = await import('https://cdn.jsdelivr.net/npm/@capacitor/local-notifications@latest/dist/esm/index.js');
+      await LocalNotifications.schedule({ notifications: [{ title, body, id, schedule: { at: new Date(Date.now() + 500) }, smallIcon: 'ic_stat_icon_config_sample', iconColor: '#d4a017' }] });
+    } catch (e) { console.error('Local notification error:', e); }
+  } else if (Notification.permission === 'granted') {
+    new Notification(title, { body, icon: '/favicon.ico' });
+  }
+}
+
+async function togglePriceAlerts() {
+  const toggle = document.getElementById('price-alert-toggle');
+  const panel = document.getElementById('price-alerts-panel');
+  if (!priceAlertEnabled) {
+    const granted = await requestNotificationPermission();
+    if (!granted) { alert('محتاج تسمح بالإشعارات أولاً من إعدادات الجهاز'); return; }
+    priceAlertEnabled = true;
+    toggle.classList.add('on');
+    panel.style.display = 'block';
+    populateAlertCoinSelect();
+    startAlertMonitoring();
+    localStorage.setItem('nabd_price_alerts_on', 'true');
+  } else {
+    priceAlertEnabled = false;
+    toggle.classList.remove('on');
+    panel.style.display = 'none';
+    stopAlertMonitoring();
+    localStorage.setItem('nabd_price_alerts_on', 'false');
+  }
+}
+
+async function toggleDailySummary() {
+  const toggle = document.getElementById('daily-summary-toggle');
+  if (!dailySummaryEnabled) {
+    const granted = await requestNotificationPermission();
+    if (!granted) { alert('محتاج تسمح بالإشعارات أولاً من إعدادات الجهاز'); return; }
+    dailySummaryEnabled = true;
+    toggle.classList.add('on');
+    scheduleDailySummary();
+    localStorage.setItem('nabd_daily_summary_on', 'true');
+    await sendLocalNotification('🌅 ملخص السوق', 'هيوصلك كل صباح الساعة 8 إشعار بأبرز تحركات السوق.');
+  } else {
+    dailySummaryEnabled = false;
+    toggle.classList.remove('on');
+    localStorage.setItem('nabd_daily_summary_on', 'false');
+  }
+}
+
+function populateAlertCoinSelect() {
+  const sel = document.getElementById('alert-coin-select');
+  if (!sel || !allCoins.length) return;
+  sel.innerHTML = allCoins.map(c =>
+    `<option value="${c.id}" data-price="${c.current_price}">${c.name} (${c.symbol.toUpperCase()}) — $${c.current_price?.toLocaleString('en-US') || '?'}</option>`
+  ).join('');
+}
+
+function addPriceAlert() {
+  const sel = document.getElementById('alert-coin-select');
+  const priceInput = document.getElementById('alert-price');
+  const coinId = sel.value;
+  const coinName = sel.options[sel.selectedIndex]?.text?.split(' (')[0] || coinId;
+  const symbol = sel.options[sel.selectedIndex]?.text?.match(/\(([^)]+)\)/)?.[1] || '';
+  const targetPrice = parseFloat(priceInput.value);
+  const currentPrice = parseFloat(sel.options[sel.selectedIndex]?.dataset?.price || 0);
+
+  if (!coinId || !targetPrice || targetPrice <= 0) { alert('اختار عملة وأدخل سعر صحيح'); return; }
+
+  const direction = targetPrice > currentPrice ? 'up' : 'down';
+  const alert_obj = { id: Date.now(), coinId, coinName, symbol, targetPrice, direction, triggered: false };
+  priceAlerts.push(alert_obj);
+  localStorage.setItem('nabd_price_alerts', JSON.stringify(priceAlerts));
+  priceInput.value = '';
+  renderAlertsList();
+  startAlertMonitoring();
+}
+
+function removePriceAlert(id) {
+  priceAlerts = priceAlerts.filter(a => a.id !== id);
+  localStorage.setItem('nabd_price_alerts', JSON.stringify(priceAlerts));
+  renderAlertsList();
+}
+
+function renderAlertsList() {
+  const container = document.getElementById('active-alerts-list');
+  if (!container) return;
+  if (!priceAlerts.length) { container.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;">لا توجد تنبيهات مضافة بعد</p>'; return; }
+  container.innerHTML = priceAlerts.map(a => `
+    <div class="alert-item ${a.triggered ? 'alert-triggered' : ''}">
+      <div class="alert-info">
+        <span class="bot-coin">${a.symbol}</span>
+        <span class="alert-direction">${a.direction === 'up' ? '📈 يرتفع لـ' : '📉 ينخفض لـ'}</span>
+        <span class="alert-price">$${a.targetPrice.toLocaleString('en-US')}</span>
+        ${a.triggered ? '<span class="alert-badge">✅ تحقّق</span>' : ''}
+      </div>
+      <button class="alert-remove" onclick="removePriceAlert(${a.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function startAlertMonitoring() {
+  if (alertCheckInterval) return;
+  alertCheckInterval = setInterval(checkPriceAlerts, 30000); // كل 30 ثانية
+}
+
+function stopAlertMonitoring() {
+  if (alertCheckInterval) { clearInterval(alertCheckInterval); alertCheckInterval = null; }
+}
+
+async function checkPriceAlerts() {
+  if (!priceAlerts.length || !allCoins.length) return;
+  let changed = false;
+  for (const alert of priceAlerts) {
+    if (alert.triggered) continue;
+    const coin = allCoins.find(c => c.id === alert.coinId);
+    if (!coin) continue;
+    const current = coin.current_price;
+    const hit = alert.direction === 'up' ? current >= alert.targetPrice : current <= alert.targetPrice;
+    if (hit) {
+      alert.triggered = true;
+      changed = true;
+      await sendLocalNotification(
+        `🔔 تنبيه سعري — ${alert.coinName}`,
+        `${alert.coinName} وصل $${current.toLocaleString('en-US')} (الهدف: $${alert.targetPrice.toLocaleString('en-US')})`
+      );
+    }
+  }
+  if (changed) {
+    localStorage.setItem('nabd_price_alerts', JSON.stringify(priceAlerts));
+    renderAlertsList();
+  }
+}
+
+async function scheduleDailySummary() {
+  if (!dailySummaryEnabled || !isNativeApp()) return;
+  try {
+    const { LocalNotifications } = await import('https://cdn.jsdelivr.net/npm/@capacitor/local-notifications@latest/dist/esm/index.js');
+    const tomorrow8am = new Date();
+    tomorrow8am.setDate(tomorrow8am.getDate() + 1);
+    tomorrow8am.setHours(8, 0, 0, 0);
+    const top = allCoins.slice(0, 3).map(c => `${c.symbol.toUpperCase()} ${c.price_change_percentage_24h >= 0 ? '+' : ''}${c.price_change_percentage_24h?.toFixed(1)}%`).join(' | ');
+    await LocalNotifications.schedule({ notifications: [{
+      title: '🌅 ملخص السوق الصباحي — نبض',
+      body: top || 'افتح التطبيق لمتابعة أحدث الأسعار',
+      id: 888, schedule: { at: tomorrow8am, repeats: true, every: 'day' },
+      smallIcon: 'ic_stat_icon_config_sample', iconColor: '#d4a017'
+    }]});
+  } catch (e) { console.error('Daily summary schedule error:', e); }
+}
+
+function initNotificationsUI() {
+  const priceToggle = document.getElementById('price-alert-toggle');
+  const dailyToggle = document.getElementById('daily-summary-toggle');
+  if (priceAlertEnabled) {
+    priceToggle?.classList.add('on');
+    const panel = document.getElementById('price-alerts-panel');
+    if (panel) panel.style.display = 'block';
+    renderAlertsList();
+    startAlertMonitoring();
+  }
+  if (dailySummaryEnabled) dailyToggle?.classList.add('on');
+}
+
 function showAboutInfo(type) {
   const messages = {
     privacy: 'سياسة الخصوصية قيد الإعداد — هتُضاف قبل إطلاق التطبيق رسمياً على المتجر.',
@@ -2559,6 +3027,7 @@ applyAuthState();
 moveNavIndicator('market');
 attachChartInteractions();
 checkSubscriptionOnLoad();
+initNotificationsUI();
 
 // نستمع لحالة الجلسة الحقيقية من Firebase — بيشتغل أول ما الموديول يجهز، وبيتحدّث تلقائياً مع أي تغيير (دخول/خروج)
 waitForFirebase().then(() => {
