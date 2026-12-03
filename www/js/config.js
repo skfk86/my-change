@@ -7,7 +7,7 @@ const APP_CONFIG = {
 
   // إعلانات Unity Ads — ضع معرّفاتك من لوحة Unity (Monetization → Ad Units)
   ads: {
-    gameId: 'YOUR_UNITY_GAME_ID',          // Android Game ID
+    gameId: '800485698',                 // Android Game ID
     interstitialPlacement: 'Interstitial_Android',
     testMode: true,                         // اجعلها false عند الرفع للمتجر
     everyNDetails: 3,                       // إعلان بعد كل 3 مرات إغلاق لصفحة عملة
