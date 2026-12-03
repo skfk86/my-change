@@ -1054,7 +1054,7 @@
       </div>
 
       <div class="trust-row">
-        <span>🔒 دفع آمن عبر OxaPay</span>
+        <span id="pay-provider-label">🔒 دفع آمن عبر Google Play</span>
         <span class="trust-dot">·</span>
         <span>إلغاء في أي وقت</span>
       </div>
@@ -2471,14 +2471,22 @@ async function selectPlan(planId) {
   if (isNativeApp()) {
     await purchaseViaGooglePlay(planId);
   } else {
+    // OxaPay للمتصفح فقط — سياسة Google Play تمنع الدفع الخارجي داخل التطبيق
     await purchaseViaOxaPay(planId);
   }
+}
+
+/* إضافات Capacitor الأصلية تُحقن تلقائياً في التطبيق — لا تستوردها من CDN */
+function getNativePlugin(name) {
+  const plugin = window.Capacitor?.Plugins?.[name];
+  if (!plugin) throw new Error('الإضافة ' + name + ' غير متاحة');
+  return { [name]: plugin };
 }
 
 /* ======== Google Play Billing ======== */
 async function purchaseViaGooglePlay(planId) {
   try {
-    const { NativePurchases } = await import('https://cdn.jsdelivr.net/npm/@capgo/native-purchases@latest/dist/esm/index.js');
+    const { NativePurchases } = getNativePlugin('NativePurchases');
     const productId = GP_PRODUCT_IDS[planId];
 
     setPaymentStatus(loadingSpinnerHtml('جاري جلب بيانات المنتج من Google Play...'));
@@ -2514,7 +2522,7 @@ async function purchaseViaGooglePlay(planId) {
 async function restoreGooglePlayPurchases() {
   try {
     setPaymentStatus(loadingSpinnerHtml('جاري استعادة الاشتراك من Google Play...'));
-    const { NativePurchases } = await import('https://cdn.jsdelivr.net/npm/@capgo/native-purchases@latest/dist/esm/index.js');
+    const { NativePurchases } = getNativePlugin('NativePurchases');
     const { purchases } = await NativePurchases.restorePurchases();
     const active = purchases?.find(p => Object.values(GP_PRODUCT_IDS).includes(p.productIdentifier));
     if (active) { activateSubscription(); }
@@ -2593,14 +2601,14 @@ async function checkSubscriptionOnLoad() {
   // أولاً: جرّب استعادة اشتراك Google Play لو شغال على أندرويد
   if (isNativeApp()) {
     try {
-      const { NativePurchases } = await import('https://cdn.jsdelivr.net/npm/@capgo/native-purchases@latest/dist/esm/index.js');
+      const { NativePurchases } = getNativePlugin('NativePurchases');
       const { purchases } = await NativePurchases.restorePurchases();
       const active = purchases?.find(p => Object.values(GP_PRODUCT_IDS).includes(p.productIdentifier) && p.transactionState === 'purchased');
       if (active) { isSubscribed = true; localStorage.setItem('cg_subscribed', 'true'); applyAuthState(); return; }
     } catch (e) { console.log('GP restore on load:', e.message); }
   }
-  // ثانياً: تحقق من OxaPay Worker
-  if (!WORKER_BASE_URL.includes('YOUR-SUBDOMAIN')) {
+  // ثانياً: تحقق من OxaPay Worker (المتصفح فقط)
+  if (!isNativeApp() && !WORKER_BASE_URL.includes('YOUR-SUBDOMAIN')) {
     try {
       const res = await fetch(`${WORKER_BASE_URL}/check-status?deviceId=${getDeviceId()}`);
       const data = await res.json();
@@ -2828,7 +2836,7 @@ let alertCheckInterval = null;
 async function requestNotificationPermission() {
   if (isNativeApp()) {
     try {
-      const { LocalNotifications } = await import('https://cdn.jsdelivr.net/npm/@capacitor/local-notifications@latest/dist/esm/index.js');
+      const { LocalNotifications } = getNativePlugin('LocalNotifications');
       const perm = await LocalNotifications.requestPermissions();
       return perm.display === 'granted';
     } catch (e) { return false; }
@@ -2842,8 +2850,8 @@ async function requestNotificationPermission() {
 async function sendLocalNotification(title, body, id = Date.now()) {
   if (isNativeApp()) {
     try {
-      const { LocalNotifications } = await import('https://cdn.jsdelivr.net/npm/@capacitor/local-notifications@latest/dist/esm/index.js');
-      await LocalNotifications.schedule({ notifications: [{ title, body, id, schedule: { at: new Date(Date.now() + 500) }, smallIcon: 'ic_stat_icon_config_sample', iconColor: '#d4a017' }] });
+      const { LocalNotifications } = getNativePlugin('LocalNotifications');
+      await LocalNotifications.schedule({ notifications: [{ title, body, id, schedule: { at: new Date(Date.now() + 500) }, iconColor: '#d4a017' }] });
     } catch (e) { console.error('Local notification error:', e); }
   } else if (Notification.permission === 'granted') {
     new Notification(title, { body, icon: '/favicon.ico' });
@@ -2975,7 +2983,7 @@ async function checkPriceAlerts() {
 async function scheduleDailySummary() {
   if (!dailySummaryEnabled || !isNativeApp()) return;
   try {
-    const { LocalNotifications } = await import('https://cdn.jsdelivr.net/npm/@capacitor/local-notifications@latest/dist/esm/index.js');
+    const { LocalNotifications } = getNativePlugin('LocalNotifications');
     const tomorrow8am = new Date();
     tomorrow8am.setDate(tomorrow8am.getDate() + 1);
     tomorrow8am.setHours(8, 0, 0, 0);
@@ -2984,7 +2992,7 @@ async function scheduleDailySummary() {
       title: '🌅 ملخص السوق الصباحي — نبض',
       body: top || 'افتح التطبيق لمتابعة أحدث الأسعار',
       id: 888, schedule: { at: tomorrow8am, repeats: true, every: 'day' },
-      smallIcon: 'ic_stat_icon_config_sample', iconColor: '#d4a017'
+      iconColor: '#d4a017'
     }]});
   } catch (e) { console.error('Daily summary schedule error:', e); }
 }
@@ -3003,8 +3011,8 @@ function initNotificationsUI() {
 }
 
 function showAboutInfo(type) {
+  if (type === 'privacy') { window.open('privacy.html', '_self'); return; }
   const messages = {
-    privacy: 'سياسة الخصوصية قيد الإعداد — هتُضاف قبل إطلاق التطبيق رسمياً على المتجر.',
     terms: 'شروط الاستخدام قيد الإعداد — هتُضاف قبل إطلاق التطبيق رسمياً على المتجر.',
     support: 'للدعم والمساعدة، تقدر تتواصل معانا قريباً عبر قسم الشات داخل التطبيق.'
   };

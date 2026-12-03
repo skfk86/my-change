@@ -1,4 +1,4 @@
-name: Build Signed APK
+name: Build Signed AAB + APK
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
           java-version: '17'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci || npm install
 
       - name: Add Android platform
         run: |
@@ -32,13 +32,21 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+          npx capacitor-assets generate --android --iconBackgroundColor '#0b0e14' --splashBackgroundColor '#0b0e14'
+
+      - name: Set version (versionCode = run number)
+        run: |
+          VERSION_NAME=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \".*\"/versionName \"$VERSION_NAME\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
 
       - name: Decode keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > $GITHUB_WORKSPACE/release.keystore
           echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/release.keystore" >> $GITHUB_ENV
 
-      - name: Build release APK
+      - name: Build release AAB (Google Play) + APK
         working-directory: android
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -46,13 +54,19 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleRelease \
+          ./gradlew bundleRelease assembleRelease \
             -Pandroid.injected.signing.store.file=${{ env.KEYSTORE_PATH }} \
             -Pandroid.injected.signing.store.password="${KEYSTORE_PASSWORD}" \
             -Pandroid.injected.signing.key.alias="${KEY_ALIAS}" \
             -Pandroid.injected.signing.key.password="${KEY_PASSWORD}"
 
-      - name: Upload APK
+      - name: Upload AAB (ارفعه على Google Play)
+        uses: actions/upload-artifact@v4
+        with:
+          name: nabd-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload APK (للتجربة على الجهاز)
         uses: actions/upload-artifact@v4
         with:
           name: nabd-release-apk
