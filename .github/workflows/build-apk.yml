@@ -32,7 +32,7 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-          npx capacitor-assets generate --android --iconBackgroundColor '#09192f' --splashBackgroundColor '#09192f'
+          npx capacitor-assets generate --android --iconBackgroundColor '#7c5cff' --splashBackgroundColor '#0b0b10'
 
       - name: Set version (versionCode = run number)
         run: |
