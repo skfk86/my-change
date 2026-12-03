@@ -4,15 +4,17 @@
   "description": "نبض — محلل العملات الرقمية بالذكاء الاصطناعي",
   "scripts": {
     "sync": "cap sync android",
-    "open:android": "cap open android"
+    "open:android": "cap open android",
+    "assets": "capacitor-assets generate --android"
   },
   "dependencies": {
-    "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2",
-    "@capacitor/local-notifications": "^6.0.0",
-    "@capgo/native-purchases": "^6.0.0"
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/local-notifications": "^7.0.0",
+    "@capgo/native-purchases": "^7.19.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.1.2"
+    "@capacitor/cli": "^7.4.0",
+    "@capacitor/assets": "^3.0.5"
   }
 }
