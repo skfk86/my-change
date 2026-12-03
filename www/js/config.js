@@ -3,30 +3,15 @@
 ============================================================ */
 const APP_CONFIG = {
   coinsPerPage: 50,
+  aiModel: 'llama-3.3-70b-versatile', // نموذج Groq — غيّره هنا إن أوقفته Groq
 
-  // ما يحصل عليه المستخدم المجاني يومياً
-  free: {
-    signalsPerDay: 3,        // عرض بطاقة الاتجاه لعملة في صفحتها
-    chatPerDay: 5,           // رسائل المساعد الذكي
-    maxPriceAlerts: 1,       // تنبيهات سعرية نشطة
-    listSignalsTopN: 3,      // أول N عملات يظهر اتجاهها في القائمة
+  // إعلانات Unity Ads — ضع معرّفاتك من لوحة Unity (Monetization → Ad Units)
+  ads: {
+    gameId: 'YOUR_UNITY_GAME_ID',          // Android Game ID
+    interstitialPlacement: 'Interstitial_Android',
+    testMode: true,                         // اجعلها false عند الرفع للمتجر
+    everyNDetails: 3,                       // إعلان بعد كل 3 مرات إغلاق لصفحة عملة
+    minGapSec: 120,                         // أقل مدة بين إعلانين
+    graceSec: 60,                           // لا إعلانات في أول دقيقة من فتح التطبيق
   },
-
-  plans: {
-    monthly: { productId: 'nabd_monthly', name: 'شهري', price: '$4.99', unit: '/شهر' },
-    yearly:  { productId: 'nabd_yearly',  name: 'سنوي', price: '$39.99', unit: '/سنة', note: 'وفّر 33%' },
-  },
-
-  // مقارنة الخطط (تظهر في شاشة الاشتراك)
-  features: [
-    { label: 'أسعار حيّة ورسوم شموع',          free: true,      pro: true },
-    { label: 'اتجاه العملة (متوسط 50 يوماً)',   free: '3 يومياً', pro: 'غير محدود' },
-    { label: 'الاتجاه لكل العملات في القائمة',   free: false,     pro: true },
-    { label: 'تنبيه عند تغيّر اتجاه المفضلة',    free: false,     pro: true },
-    { label: 'فلترة السوق حسب الاتجاه',          free: false,     pro: true },
-    { label: 'المساعد الذكي',                    free: '5 رسائل', pro: 'غير محدود' },
-    { label: 'تنبيهات سعرية',                    free: '1',       pro: 'غير محدودة' },
-    { label: 'ملخص صباحي يومي',                  free: false,     pro: true },
-  ],
-
 };

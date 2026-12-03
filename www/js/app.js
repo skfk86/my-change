@@ -28,7 +28,6 @@ let previousPrices = {}; // id -> آخر سعر معروف، لعرض وميض �
 let currentFilter = 'all';
 let favorites = JSON.parse(localStorage.getItem('cg_favorites') || '[]');
 let currentUser = null; // بيتحدد فعلياً عبر Firebase onAuthStateChanged عند بدء التطبيق
-let isSubscribed = localStorage.getItem('cg_subscribed') === 'true';
 let currentDetailCoin = null;
 let currentTF = '1H';
 let historyCache = {}; // coinId -> {prices:[[ts,price]...]}
@@ -505,24 +504,7 @@ function fmtLevel(p) {
 function renderSignalCard(coin) {
   const box = document.getElementById('trade-setup-section');
   if (!box) return;
-  if (Premium.canViewSignal(coin.id)) return loadTrendCard(coin);
-  const left = Premium.remaining('signal');
-  box.innerHTML = `
-    <div class="signal-card signal-locked">
-      <div class="signal-eyebrow">اتجاه ${coin.symbol.toUpperCase()}</div>
-      <div class="signal-blur" aria-hidden="true"><span class="signal-word">صاعد</span></div>
-      ${left > 0
-        ? `<button class="btn-primary" onclick="revealSignal()">اعرض الاتجاه</button>
-           <div class="signal-quota">متبقي لك اليوم ${left} من ${APP_CONFIG.free.signalsPerDay}</div>`
-        : `<button class="btn-primary" onclick="showUpgrade('signal')">اتجاه كل العملات مع برو</button>
-           <div class="signal-quota">انتهى رصيدك المجاني لليوم — يتجدد غداً</div>`}
-    </div>`;
-}
-
-function revealSignal() {
-  if (!currentDetailCoin) return;
-  if (!Premium.consumeSignal(currentDetailCoin.id)) return showUpgrade('signal');
-  loadTrendCard(currentDetailCoin);
+  return loadTrendCard(coin);
 }
 
 async function loadTrendCard(coin) {
@@ -576,19 +558,15 @@ function renderMarketSummary() {
     </div>
     <div class="ms-bar"><span style="width:${upPct}%"></span></div>
     <div class="ms-legend"><span><i class="dot up"></i>${up} ارتفعت اليوم</span><span><i class="dot down"></i>${down} انخفضت</span></div>
-    <div class="ms-signals" onclick="${isSubscribed ? "setFilter('trend-up')" : "showUpgrade('filter')"}">
-      <div><b class="up">${isSubscribed ? tUp : '?'}</b><span>في اتجاه صاعد</span></div>
-      <div><b class="down">${isSubscribed ? tDown : '?'}</b><span>في اتجاه هابط</span></div>
-      ${isSubscribed ? '' : '<div class="ms-pro">برو</div>'}
+    <div class="ms-signals" onclick="setFilter('trend-up')">
+      <div><b class="up">${tUp}</b><span>في اتجاه صاعد</span></div>
+      <div><b class="down">${tDown}</b><span>في اتجاه هابط</span></div>
     </div>`;
 }
 
 function setFilter(f) { document.querySelector(`.filter-btn[data-filter="${f}"]`)?.click(); }
 
 function coinSignalPill(coin, idx) {
-  const rank = allCoins.indexOf(coin);
-  const visible = isSubscribed || (rank > -1 && rank < APP_CONFIG.free.listSignalsTopN);
-  if (!visible) return `<span class="sig-pill sig-lock" title="متاح في برو">${icon('lock')}</span>`;
   const s = trendStateNow(coin);
   if (s === 'unknown') return '';
   return `<span class="sig-pill sig-${s === 'up' ? 'buy' : 'sell'}">${s === 'up' ? '↗' : '↘'} ${TREND_META[s].label}</span>`;
@@ -602,7 +580,7 @@ async function refreshTrends() {
   try {
     const changed = await loadAllTrends(allCoins);
     renderCoins(); renderMarketSummary();
-    if (isSubscribed) {
+    {
       for (const ch of changed.filter(x => favorites.includes(x.coin.id))) {
         sendLocalNotification(`تغيّر اتجاه ${ch.coin.symbol.toUpperCase()}`,
           `أصبح ${TREND_META[ch.to].long} — السعر ${ch.to === 'up' ? 'تجاوز' : 'كسر'} متوسط ${TREND_PERIOD} يوماً`);
@@ -916,9 +894,7 @@ async function renderTimeframeAnalysis() {
    CHAT — Groq AI حقيقي مع context بيانات السوق الحالية
 ============================================================ */
 
-// ضع مفتاح Groq هنا — آمن لأنه في الـ client ومش سيرفر
-// الحماية الوحيدة المتاحة: CORS (الطلب يمشي من جهاز المستخدم مباشرة)
-const GROQ_API_KEY = 'YOUR_GROQ_API_KEY'; // ← استبدله بمفتاحك
+// المساعد يعمل بمفتاح Groq الخاص بالمستخدم (انظر js/ai-key.js) — لا يوجد مفتاح داخل التطبيق
 
 const chatHistory = [];
 
@@ -948,8 +924,10 @@ ${buildMarketContext()}
 }
 
 async function callGroqAPI(userMessage) {
-  if (GROQ_API_KEY === 'YOUR_GROQ_API_KEY') {
-    return '⚙️ لم يتم ضبط مفتاح Groq بعد. أضف مفتاحك في المتغير GROQ_API_KEY في الكود.';
+  const apiKey = await AIKey.get();
+  if (!apiKey) {
+    renderChatKeyBanner();
+    return 'لتشغيل المساعد أضف مفتاح Groq المجاني من الإعدادات ← المساعد الذكي.';
   }
 
   chatHistory.push({ role: 'user', content: userMessage });
@@ -957,11 +935,11 @@ async function callGroqAPI(userMessage) {
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${GROQ_API_KEY}`,
+      'Authorization': `Bearer ${apiKey}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
+      model: APP_CONFIG.aiModel,
       max_tokens: 500,
       temperature: 0.7,
       messages: [
@@ -973,6 +951,8 @@ async function callGroqAPI(userMessage) {
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new Error('مفتاح Groq غير صالح — حدّثه من الإعدادات.');
+    if (res.status === 429) throw new Error('وصلت لحد الاستخدام المجاني في Groq — حاول بعد قليل.');
     throw new Error(err?.error?.message || `خطأ ${res.status}`);
   }
 
@@ -1113,236 +1093,15 @@ document.getElementById('chat-input').addEventListener('keypress', (e) => { if (
 document.getElementById('chat-input').addEventListener('input', handleChatInputChange);
 
 /* ============================================================
-   SUBSCRIPTION — Google Play Billing (أندرويد) + OxaPay (ويب/كريبتو)
+   أدوات عامة للتطبيق الأصلي
 ============================================================ */
-
-// معرّفات المنتجات في Google Play Console — عدّلها بعد ما تضيفهم هناك
-const GP_PRODUCT_IDS = Object.fromEntries(Object.entries(APP_CONFIG.plans).map(([k, p]) => [k, p.productId]));
-
-// رابط Worker الخاص بـ OxaPay (بديل للمستخدمين خارج Google Play)
-const WORKER_BASE_URL = 'https://crypto-ai-subscriptions.YOUR-SUBDOMAIN.workers.dev';
-
-const PLAN_LABELS = Object.fromEntries(Object.entries(APP_CONFIG.plans).map(([k, p]) => [k, { name: 'نبض برو ' + p.name, price: p.price + p.unit }]));
-
-let subPollInterval = null;
-let paymentCountdownInterval = null;
-
-// كشف هل التطبيق شغال داخل Capacitor (أندرويد) أو في المتصفح
 const isNativeApp = () => !!(window.Capacitor?.isNativePlatform?.());
-
-function getDeviceId() {
-  let id = localStorage.getItem('cg_device_id');
-  if (!id) {
-    id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    localStorage.setItem('cg_device_id', id);
-  }
-  return id;
-}
-
-function setPaymentStatus(html) {
-  document.getElementById('sub-payment-status').innerHTML = html;
-}
-
-function loadingSpinnerHtml(label) {
-  return `
-    <div class="offline-anim" style="width:64px; height:64px; margin-bottom:10px;">
-      <div class="offline-ring"></div><div class="offline-ring"></div><div class="offline-ring"></div>
-      <div class="offline-icon" style="font-size:24px;">💳</div>
-    </div>
-    <div>${label}</div>
-  `;
-}
-
-function showUpgrade() {
-  lastFocusedElement = document.activeElement;
-  // لو شغال على أندرويد كـ Native App، نحدّث نص زر الدفع
-  const payBtn = document.querySelector('.plan-pay-btn');
-  if (payBtn) payBtn.textContent = isNativeApp() ? 'الدفع عبر Google Play' : 'الدفع بالعملات الرقمية';
-  document.getElementById('sub-modal').classList.add('active');
-  document.getElementById('sub-step-plans').style.display = 'block';
-  document.getElementById('sub-step-payment').style.display = 'none';
-  document.getElementById('sub-modal-close-btn').focus();
-}
-function closeSubModal() {
-  document.getElementById('sub-modal').classList.remove('active');
-  if (subPollInterval) { clearInterval(subPollInterval); subPollInterval = null; }
-  if (paymentCountdownInterval) { clearInterval(paymentCountdownInterval); paymentCountdownInterval = null; }
-  if (lastFocusedElement) lastFocusedElement.focus();
-}
-function closeSubModalOnBg(e) { if (e.target.id === 'sub-modal') closeSubModal(); }
-function backToPlans() {
-  document.getElementById('sub-step-plans').style.display = 'block';
-  document.getElementById('sub-step-payment').style.display = 'none';
-  if (subPollInterval) { clearInterval(subPollInterval); subPollInterval = null; }
-  if (paymentCountdownInterval) { clearInterval(paymentCountdownInterval); paymentCountdownInterval = null; }
-}
-
-async function selectPlan(planId) {
-  ['monthly', 'yearly'].forEach(id => {
-    const card = document.getElementById('plan-card-' + id);
-    const isSelected = id === planId;
-    card.classList.toggle('selected', isSelected);
-    card.setAttribute('aria-checked', String(isSelected));
-  });
-
-  document.getElementById('sub-step-plans').style.display = 'none';
-  document.getElementById('sub-step-payment').style.display = 'block';
-  document.getElementById('sub-payment-desc').textContent =
-    `${PLAN_LABELS[planId].name} — ${PLAN_LABELS[planId].price}`;
-  setPaymentStatus(loadingSpinnerHtml('جاري تجهيز الدفع...'));
-  document.getElementById('sub-payment-link').style.display = 'none';
-  document.getElementById('sub-payment-timer').style.display = 'none';
-  if (paymentCountdownInterval) clearInterval(paymentCountdownInterval);
-
-  if (isNativeApp()) {
-    await purchaseViaGooglePlay(planId);
-  } else {
-    // OxaPay للمتصفح فقط — سياسة Google Play تمنع الدفع الخارجي داخل التطبيق
-    await purchaseViaOxaPay(planId);
-  }
-}
 
 /* إضافات Capacitor الأصلية تُحقن تلقائياً في التطبيق — لا تستوردها من CDN */
 function getNativePlugin(name) {
   const plugin = window.Capacitor?.Plugins?.[name];
   if (!plugin) throw new Error('الإضافة ' + name + ' غير متاحة');
   return { [name]: plugin };
-}
-
-/* ======== Google Play Billing ======== */
-async function purchaseViaGooglePlay(planId) {
-  try {
-    const { NativePurchases } = getNativePlugin('NativePurchases');
-    const productId = GP_PRODUCT_IDS[planId];
-
-    setPaymentStatus(loadingSpinnerHtml('جاري جلب بيانات المنتج من Google Play...'));
-
-    // جلب تفاصيل المنتج من Google Play
-    const { products } = await NativePurchases.getProducts({ productIdentifiers: [productId] });
-    if (!products || products.length === 0) throw new Error('المنتج غير متوفر في Google Play — تأكد من إضافته في Google Play Console');
-
-    setPaymentStatus(loadingSpinnerHtml('جاري فتح شاشة الدفع من Google Play...'));
-
-    // فتح شاشة الدفع الأصلية من Google Play
-    const purchase = await NativePurchases.purchaseProduct({ productIdentifier: productId, quantity: 1 });
-
-    if (purchase && purchase.transactionState === 'purchased') {
-      // تفعيل الاشتراك فوراً بعد النجاح
-      activateSubscription();
-    } else {
-      setPaymentStatus('⚠️ تم إلغاء عملية الدفع.');
-    }
-  } catch (err) {
-    console.error('Google Play purchase error:', err);
-    const msg = err.message?.includes('USER_CANCELED') ? 'تم إلغاء الدفع.'
-      : err.message?.includes('ITEM_ALREADY_OWNED') ? 'أنت مشترك بالفعل! جرّب استعادة الاشتراك.'
-      : err.message || 'حصل خطأ في الدفع عبر Google Play';
-    setPaymentStatus(`
-      ❌ ${msg}
-      <button class="btn-outline" style="margin-top:10px;" onclick="backToPlans()">← رجوع</button>
-      ${err.message?.includes('ALREADY') ? '<button class="btn-primary" style="margin-top:8px;" onclick="restoreGooglePlayPurchases()">🔄 استعادة الاشتراك</button>' : ''}
-    `);
-  }
-}
-
-async function restoreGooglePlayPurchases() {
-  try {
-    setPaymentStatus(loadingSpinnerHtml('جاري استعادة الاشتراك من Google Play...'));
-    const { NativePurchases } = getNativePlugin('NativePurchases');
-    const { purchases } = await NativePurchases.restorePurchases();
-    const active = purchases?.find(p => Object.values(GP_PRODUCT_IDS).includes(p.productIdentifier));
-    if (active) { activateSubscription(); }
-    else { setPaymentStatus('⚠️ لم يتم العثور على اشتراك نشط مرتبط بحسابك.'); }
-  } catch (err) {
-    setPaymentStatus('❌ فشلت استعادة الاشتراك: ' + err.message);
-  }
-}
-
-function activateSubscription() {
-  isSubscribed = true;
-  localStorage.setItem('cg_subscribed', 'true');
-  if (subPollInterval) { clearInterval(subPollInterval); subPollInterval = null; }
-  if (paymentCountdownInterval) { clearInterval(paymentCountdownInterval); paymentCountdownInterval = null; }
-  setPaymentStatus(`
-    <div style="font-size:40px; margin-bottom:8px;">🎉</div>
-    <div style="font-weight:700; color:var(--green);">تم تفعيل اشتراكك بنجاح!</div>
-  `);
-  applyAuthState();
-  renderCoins();
-  setTimeout(closeSubModal, 2200);
-}
-
-/* ======== OxaPay (للمتصفح أو خارج Google Play) ======== */
-async function purchaseViaOxaPay(planId) {
-  if (WORKER_BASE_URL.includes('YOUR-SUBDOMAIN')) {
-    setPaymentStatus('⚠️ لسه ما تم نشر الـ Worker. راجع ملف oxapay-worker.js وعدّل WORKER_BASE_URL في الكود.');
-    return;
-  }
-  try {
-    const res = await fetch(`${WORKER_BASE_URL}/create-invoice`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ deviceId: getDeviceId(), planId })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.paymentUrl) throw new Error(data.error || 'فشل إنشاء الفاتورة');
-    setPaymentStatus('✅ الفاتورة جاهزة — اضغط للدفع بالأسفل');
-    const linkBtn = document.getElementById('sub-payment-link');
-    linkBtn.href = data.paymentUrl;
-    linkBtn.style.display = 'block';
-    if (data.expiresAt) startPaymentCountdown(data.expiresAt);
-    startPollingSubscription();
-  } catch (err) {
-    setPaymentStatus(`❌ حصل خطأ: ${err.message}<br><button class="btn-outline" style="margin-top:10px;" onclick="selectPlan('${planId}')">🔄 إعادة المحاولة</button>`);
-  }
-}
-
-function startPaymentCountdown(expiresAtISO) {
-  const timerEl = document.getElementById('sub-payment-timer');
-  timerEl.style.display = 'block';
-  const expiresAt = new Date(expiresAtISO).getTime();
-  function tick() {
-    const remaining = expiresAt - Date.now();
-    if (remaining <= 0) { timerEl.textContent = '⏱️ انتهت صلاحية الفاتورة — ارجع واختر الخطة تاني'; clearInterval(paymentCountdownInterval); return; }
-    const mins = Math.floor(remaining / 60000);
-    const secs = Math.floor((remaining % 60000) / 1000);
-    timerEl.textContent = `⏱️ صلاحية الفاتورة: ${mins}:${String(secs).padStart(2, '0')}`;
-  }
-  tick();
-  paymentCountdownInterval = setInterval(tick, 1000);
-}
-
-function startPollingSubscription() {
-  if (subPollInterval) clearInterval(subPollInterval);
-  subPollInterval = setInterval(async () => {
-    try {
-      const res = await fetch(`${WORKER_BASE_URL}/check-status?deviceId=${getDeviceId()}`);
-      const data = await res.json();
-      if (data.subscribed) activateSubscription();
-    } catch (e) {}
-  }, 6000);
-}
-
-async function checkSubscriptionOnLoad() {
-  // أولاً: جرّب استعادة اشتراك Google Play لو شغال على أندرويد
-  if (isNativeApp()) {
-    try {
-      const { NativePurchases } = getNativePlugin('NativePurchases');
-      const { purchases } = await NativePurchases.restorePurchases();
-      const active = purchases?.find(p => Object.values(GP_PRODUCT_IDS).includes(p.productIdentifier) && p.transactionState === 'purchased');
-      if (active) { isSubscribed = true; localStorage.setItem('cg_subscribed', 'true'); applyAuthState(); return; }
-    } catch (e) { console.log('GP restore on load:', e.message); }
-  }
-  // ثانياً: تحقق من OxaPay Worker (المتصفح فقط)
-  if (!isNativeApp() && !WORKER_BASE_URL.includes('YOUR-SUBDOMAIN')) {
-    try {
-      const res = await fetch(`${WORKER_BASE_URL}/check-status?deviceId=${getDeviceId()}`);
-      const data = await res.json();
-      isSubscribed = !!data.subscribed;
-      localStorage.setItem('cg_subscribed', isSubscribed ? 'true' : 'false');
-      applyAuthState();
-    } catch (e) {}
-  }
 }
 
 /* ============================================================
@@ -1521,7 +1280,7 @@ function applyAuthState() {
     document.getElementById('profile-name-display').textContent = currentUser.name;
     document.getElementById('profile-email-display').textContent = currentUser.email;
     document.getElementById('profile-avatar-letter').textContent = currentUser.name.charAt(0).toUpperCase();
-    document.getElementById('profile-sub-badge').textContent = isSubscribed ? '💎 مشترك' : 'خطة مجانية';
+    document.getElementById('profile-sub-badge').textContent = 'مجاني بالكامل';
     document.getElementById('edit-name').value = currentUser.name;
     document.getElementById('edit-email').value = currentUser.email;
   } else {
@@ -1529,10 +1288,6 @@ function applyAuthState() {
     loggedInCard.style.display = 'none';
     accountGroup.style.display = 'none';
   }
-  document.getElementById('sub-status-text').textContent = isSubscribed
-    ? 'نبض برو — كل الميزات مفتوحة'
-    : `مجانية — ${APP_CONFIG.free.signalsPerDay} إشارات يومياً`;
-  document.body.classList.toggle('is-pro', !!isSubscribed);
 }
 
 function toggleAccordion(panelId) {
@@ -1752,7 +1507,6 @@ function showAboutInfo(type) {
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (document.getElementById('detail-modal').classList.contains('active')) closeModal();
-  else if (document.getElementById('sub-modal').classList.contains('active')) closeSubModal();
 });
 
 /* ============================================================
@@ -1761,7 +1515,6 @@ document.addEventListener('keydown', (e) => {
 applyAuthState();
 moveNavIndicator('market');
 attachChartInteractions();
-checkSubscriptionOnLoad();
 initNotificationsUI();
 
 // نستمع لحالة الجلسة الحقيقية من Firebase — بيشتغل أول ما الموديول يجهز، وبيتحدّث تلقائياً مع أي تغيير (دخول/خروج)
