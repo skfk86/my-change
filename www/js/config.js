@@ -3,11 +3,11 @@
 ============================================================ */
 const APP_CONFIG = {
   coinsPerPage: 50,
+  aiModel: 'llama-3.3-70b-versatile', // نموذج Groq — غيّره هنا إن أوقفته Groq
 
   // ما يحصل عليه المستخدم المجاني يومياً
   free: {
     signalsPerDay: 3,        // عرض بطاقة الاتجاه لعملة في صفحتها
-    chatPerDay: 5,           // رسائل المساعد الذكي
     maxPriceAlerts: 1,       // تنبيهات سعرية نشطة
     listSignalsTopN: 3,      // أول N عملات يظهر اتجاهها في القائمة
   },
@@ -24,7 +24,6 @@ const APP_CONFIG = {
     { label: 'الاتجاه لكل العملات في القائمة',   free: false,     pro: true },
     { label: 'تنبيه عند تغيّر اتجاه المفضلة',    free: false,     pro: true },
     { label: 'فلترة السوق حسب الاتجاه',          free: false,     pro: true },
-    { label: 'المساعد الذكي',                    free: '5 رسائل', pro: 'غير محدود' },
     { label: 'تنبيهات سعرية',                    free: '1',       pro: 'غير محدودة' },
     { label: 'ملخص صباحي يومي',                  free: false,     pro: true },
   ],

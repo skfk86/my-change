@@ -916,9 +916,7 @@ async function renderTimeframeAnalysis() {
    CHAT — Groq AI حقيقي مع context بيانات السوق الحالية
 ============================================================ */
 
-// ضع مفتاح Groq هنا — آمن لأنه في الـ client ومش سيرفر
-// الحماية الوحيدة المتاحة: CORS (الطلب يمشي من جهاز المستخدم مباشرة)
-const GROQ_API_KEY = 'YOUR_GROQ_API_KEY'; // ← استبدله بمفتاحك
+// المساعد يعمل بمفتاح Groq الخاص بالمستخدم (انظر js/ai-key.js) — لا يوجد مفتاح داخل التطبيق
 
 const chatHistory = [];
 
@@ -948,8 +946,10 @@ ${buildMarketContext()}
 }
 
 async function callGroqAPI(userMessage) {
-  if (GROQ_API_KEY === 'YOUR_GROQ_API_KEY') {
-    return '⚙️ لم يتم ضبط مفتاح Groq بعد. أضف مفتاحك في المتغير GROQ_API_KEY في الكود.';
+  const apiKey = await AIKey.get();
+  if (!apiKey) {
+    renderChatKeyBanner();
+    return 'لتشغيل المساعد أضف مفتاح Groq المجاني من الإعدادات ← المساعد الذكي.';
   }
 
   chatHistory.push({ role: 'user', content: userMessage });
@@ -957,11 +957,11 @@ async function callGroqAPI(userMessage) {
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${GROQ_API_KEY}`,
+      'Authorization': `Bearer ${apiKey}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
+      model: APP_CONFIG.aiModel,
       max_tokens: 500,
       temperature: 0.7,
       messages: [
@@ -973,6 +973,8 @@ async function callGroqAPI(userMessage) {
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new Error('مفتاح Groq غير صالح — حدّثه من الإعدادات.');
+    if (res.status === 429) throw new Error('وصلت لحد الاستخدام المجاني في Groq — حاول بعد قليل.');
     throw new Error(err?.error?.message || `خطأ ${res.status}`);
   }
 

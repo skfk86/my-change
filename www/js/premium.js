@@ -24,7 +24,6 @@ const Premium = (() => {
     remaining(kind) {
       const u = load();
       if (kind === 'signal') return Math.max(0, APP_CONFIG.free.signalsPerDay - u.signal.length);
-      if (kind === 'chat') return Math.max(0, APP_CONFIG.free.chatPerDay - u.chat);
       return 0;
     },
     // هل كُشفت إشارة هذه العملة اليوم (أو المستخدم برو)؟
@@ -35,12 +34,6 @@ const Premium = (() => {
       if (u.signal.length >= APP_CONFIG.free.signalsPerDay) return false;
       u.signal.push(coinId); save(u); return true;
     },
-    consumeChat() {
-      if (this.isPro()) return true;
-      const u = load();
-      if (u.chat >= APP_CONFIG.free.chatPerDay) return false;
-      u.chat++; save(u); return true;
-    },
   };
 })();
 
@@ -49,7 +42,6 @@ const UPGRADE_REASONS = {
   signal: 'اتجاه كل العملات بلا حدود',
   filter: 'اعرف أي العملات في اتجاه صاعد الآن',
   trend:  'تنبيه فوري عند تغيّر اتجاه عملاتك',
-  chat:   'انتهت رسائلك المجانية لليوم',
   alerts: 'تنبيهات سعرية غير محدودة',
   daily:  'ملخص صباحي بأهم تحركات السوق',
 };
@@ -63,7 +55,7 @@ function renderPaywall(reason) {
     <div class="pw-hero">
       <div class="pw-badge">نبض برو</div>
       <h2>${UPGRADE_REASONS[reason] || 'تابع السوق بوعي أكبر'}</h2>
-      <p>اتجاه كل العملات، وتنبيه عند تغيّره، ومساعد ذكي بلا حدود.</p>
+      <p>اتجاه كل العملات، وتنبيه فوري عند تغيّره.</p>
     </div>
     <div class="pw-table">
       <div class="pw-row pw-head"><span></span><span>مجاني</span><span>برو</span></div>
@@ -89,14 +81,6 @@ function renderPaywall(reason) {
 (() => {
   const _showUpgrade = showUpgrade;
   showUpgrade = function (reason) { renderPaywall(typeof reason === 'string' ? reason : ''); _showUpgrade(); };
-
-  const _send = sendChatMessage;
-  sendChatMessage = async function () {
-    const input = document.getElementById('chat-input');
-    if (!input?.value.trim()) return;
-    if (!Premium.consumeChat()) return showUpgrade('chat');
-    return _send();
-  };
 
   const _addAlert = addPriceAlert;
   addPriceAlert = function () {
