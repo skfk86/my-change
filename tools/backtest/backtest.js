@@ -16,9 +16,7 @@ function extract(name) {
 }
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(['calcRSI', 'calcSMA', 'calcATR', 'buildStrategyAnalysis'].map(extract).join('\n') + '\n' +
-  fs.readFileSync(path.join(appDir, 'js/signal.js'), 'utf8') +
-  '\nthis.computeFullSignal = computeFullSignal; this.computeSignalV2 = typeof computeSignalV2 !== "undefined" ? computeSignalV2 : null;', ctx);
+vm.runInContext(['calcRSI', 'calcSMA', 'calcATR'].map(extract).join('\n'), ctx);
 
 /* ---------- البيانات: تقسيم إلى مقاطع متصلة ---------- */
 function loadSymbol(sym) {
@@ -64,12 +62,8 @@ function makeGetter(h, i) {
 }
 
 /* ---------- الاستراتيجيات ---------- */
-const STRATS = {
-  // المحرك الحالي في التطبيق
-  current: { warmup: 168 * 100, fn: (coin, get) => ctx.computeFullSignal(coin, get) },
-  // المحرك الجديد إن وُجد في signal.js
-  v2: { warmup: 24 * 100, fn: (coin, get) => ctx.computeSignalV2 ? ctx.computeSignalV2(coin, get) : { side: 'hold' } },
-};
+// المحرك القديم (إشارات شراء/بيع بالثقة) حُذف من التطبيق بعد فشله — موجود في تاريخ git
+const STRATS = {};
 // بدائل مرشّحة (معرّفة مسبقاً قبل رؤية بيانات الاختبار)
 function lv(side, e, atr, rr = 2, mult = 1.5) {
   const d = side === 'sell' ? -1 : 1, r = atr * mult;

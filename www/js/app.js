@@ -153,6 +153,7 @@ async function fetchCoins() {
     renderCoins();
     renderTicker();
     renderMarketSummary();
+    refreshTrends();
     setLiveStatus(true);
     // فحص التنبيهات السعرية بعد كل تحديث للبيانات
     if (priceAlertEnabled) {
@@ -205,7 +206,8 @@ function renderCoins() {
   let filtered = allCoins;
   if (currentFilter === 'up') filtered = allCoins.filter(c => c.price_change_percentage_24h > 0);
   if (currentFilter === 'down') filtered = allCoins.filter(c => c.price_change_percentage_24h < 0);
-  if (currentFilter === 'buy' || currentFilter === 'sell') filtered = allCoins.filter(c => quickSignal(c) === currentFilter);
+  if (currentFilter === 'trend-up') filtered = allCoins.filter(c => trendStateNow(c) === 'up');
+  if (currentFilter === 'trend-down') filtered = allCoins.filter(c => trendStateNow(c) === 'down');
 
   filtered.forEach((coin, idx) => {
     const card = buildCoinCard(coin, idx);
@@ -494,10 +496,8 @@ async function getCandlesForTF(tf) {
 }
 
 /* ============================================================
-   بطاقة الإشارة — قرار واحد واضح بدل لوحة تحليل طويلة
+   بطاقة الاتجاه — مؤشر مختبَر تاريخياً، يُعرض بصدق
 ============================================================ */
-const signalCache = {}; // coinId -> نتيجة الإشارة الكاملة (تُحسب مرة لكل فتح)
-
 function fmtLevel(p) {
   return p >= 1 ? '$' + p.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '$' + p.toFixed(6);
 }
@@ -505,65 +505,54 @@ function fmtLevel(p) {
 function renderSignalCard(coin) {
   const box = document.getElementById('trade-setup-section');
   if (!box) return;
-  if (Premium.canViewSignal(coin.id)) return loadSignal(coin);
-
+  if (Premium.canViewSignal(coin.id)) return loadTrendCard(coin);
   const left = Premium.remaining('signal');
   box.innerHTML = `
     <div class="signal-card signal-locked">
-      <div class="signal-eyebrow">إشارة نبض</div>
-      <div class="signal-blur" aria-hidden="true"><span class="signal-word">شراء</span></div>
+      <div class="signal-eyebrow">اتجاه ${coin.symbol.toUpperCase()}</div>
+      <div class="signal-blur" aria-hidden="true"><span class="signal-word">صاعد</span></div>
       ${left > 0
-        ? `<button class="btn-primary" onclick="revealSignal()">اكشف الإشارة</button>
-           <div class="signal-quota">متبقي لك اليوم ${left} من ${APP_CONFIG.free.signalsPerDay} إشارات مجانية</div>`
-        : `<button class="btn-primary" onclick="showUpgrade('signal')">افتح إشارات غير محدودة</button>
-           <div class="signal-quota">انتهت إشاراتك المجانية لليوم — تتجدد غداً</div>`}
+        ? `<button class="btn-primary" onclick="revealSignal()">اعرض الاتجاه</button>
+           <div class="signal-quota">متبقي لك اليوم ${left} من ${APP_CONFIG.free.signalsPerDay}</div>`
+        : `<button class="btn-primary" onclick="showUpgrade('signal')">اتجاه كل العملات مع برو</button>
+           <div class="signal-quota">انتهى رصيدك المجاني لليوم — يتجدد غداً</div>`}
     </div>`;
 }
 
 function revealSignal() {
   if (!currentDetailCoin) return;
   if (!Premium.consumeSignal(currentDetailCoin.id)) return showUpgrade('signal');
-  loadSignal(currentDetailCoin);
+  loadTrendCard(currentDetailCoin);
 }
 
-async function loadSignal(coin) {
+async function loadTrendCard(coin) {
   const box = document.getElementById('trade-setup-section');
-  box.innerHTML = `<div class="signal-card"><div class="signal-eyebrow">إشارة نبض</div>
-    <div class="signal-loading"><div class="sk sk-line" style="width:40%;height:44px;margin:8px auto;"></div>
-    <div class="sk sk-line" style="width:70%;margin:10px auto;"></div></div></div>`;
-  try {
-    const r = signalCache[coin.id] || (signalCache[coin.id] = await computeFullSignal(coin, getCandlesForTF));
-    if (currentDetailCoin?.id !== coin.id) return;
-    renderCoins(); renderFavorites?.();
-    const m = SIGNAL_META[r.side];
-    const pro = isSubscribed;
-    const levelsHtml = r.levels ? `
-      <div class="signal-levels ${pro ? '' : 'pro-blur'}">
-        <div><span>الدخول</span><b>${fmtLevel(r.levels.entry)}</b></div>
-        <div><span>الهدف</span><b class="up">${fmtLevel(r.levels.target)}</b></div>
-        <div><span>وقف الخسارة</span><b class="down">${fmtLevel(r.levels.stop)}</b></div>
-        ${pro ? '' : '<button class="pro-unlock" onclick="showUpgrade(\'levels\')">برو — اعرض الأهداف</button>'}
-      </div>` : '';
-    box.innerHTML = `
-      <div class="signal-card side-${m.cls}">
-        <div class="signal-eyebrow">إشارة نبض · ${r.agree} من ${r.total} فريمات متوافقة</div>
-        <div class="signal-word">${m.label}</div>
-        <div class="signal-conf">
-          <div class="conf-track"><div class="conf-fill" style="width:${r.confidence}%"></div></div>
-          <span>ثقة ${r.confidence}%</span>
-        </div>
-        ${r.side === 'hold' ? '<p class="signal-note">الإشارات متضاربة — الأفضل الانتظار حتى يتضح الاتجاه.</p>' : ''}
-        ${levelsHtml}
-        <details class="signal-why">
-          <summary>لماذا؟</summary>
-          <ul>${r.reasons.map(x => `<li>${x}</li>`).join('')}</ul>
-        </details>
-        <p class="signal-disclaimer">تحليل فني آلي وليس نصيحة مالية — القرار لك.</p>
-      </div>`;
-  } catch (err) {
-    box.innerHTML = `<div class="signal-card"><p class="signal-note">تعذر حساب الإشارة: ${err.message}</p>
-      <button class="btn-outline" onclick="loadSignal(currentDetailCoin)">إعادة المحاولة</button></div>`;
+  box.innerHTML = `<div class="signal-card"><div class="signal-eyebrow">اتجاه ${coin.symbol.toUpperCase()}</div>
+    <div class="sk sk-line" style="width:40%;height:44px;margin:10px auto;"></div></div>`;
+  const t = await getTrend(coin);
+  if (currentDetailCoin?.id !== coin.id) return;
+  if (t.state === 'unknown') {
+    box.innerHTML = `<div class="signal-card"><div class="signal-eyebrow">اتجاه ${coin.symbol.toUpperCase()}</div>
+      <p class="signal-note">لا تتوفر بيانات يومية كافية لهذه العملة.</p></div>`;
+    return;
   }
+  const m = TREND_META[t.state];
+  const pct = Math.abs(t.dist * 100).toFixed(1);
+  box.innerHTML = `
+    <div class="signal-card side-${t.state === 'up' ? 'buy' : 'sell'}">
+      <div class="signal-eyebrow">اتجاه ${coin.symbol.toUpperCase()} · متوسط ${TREND_PERIOD} يوماً</div>
+      <div class="signal-word">${m.label}</div>
+      <div class="trend-facts">
+        <div><span>السعر ${t.state === 'up' ? 'أعلى من' : 'أقل من'} المتوسط</span><b>${pct}%</b></div>
+        <div><span>منذ</span><b dir="rtl">${t.since} يوم</b></div>
+        <div><span>المتوسط</span><b>${fmtLevel(t.ma)}</b></div>
+      </div>
+      <p class="signal-note">${t.state === 'up'
+        ? 'السعر فوق متوسطه طويل المدى. تاريخياً، البقاء في السوق خلال هذه الفترات والخروج عند كسر المتوسط قلّل الهبوط الكبير.'
+        : 'السعر تحت متوسطه طويل المدى. تاريخياً، أكبر موجات الهبوط حدثت في هذه الحالة — الحذر مطلوب.'}</p>
+      <a class="trend-perf-link" href="performance.html">كيف اختبرنا هذا المؤشر؟</a>
+      <p class="signal-disclaimer">مؤشر اتجاه وليس توصية شراء أو بيع، ولا يضمن أي ربح.</p>
+    </div>`;
 }
 
 /* ===== ملخص السوق أعلى القائمة ===== */
@@ -574,8 +563,8 @@ function renderMarketSummary() {
   const up = changes.filter(c => c > 0).length;
   const down = allCoins.length - up;
   const avg = changes.reduce((a, b) => a + b, 0) / changes.length;
-  const sigs = allCoins.map(quickSignal);
-  const buys = sigs.filter(s => s === 'buy').length, sells = sigs.filter(s => s === 'sell').length;
+  const states = allCoins.map(trendStateNow);
+  const tUp = states.filter(s => s === 'up').length, tDown = states.filter(s => s === 'down').length;
   const upPct = Math.round(up / allCoins.length * 100);
   el.innerHTML = `
     <div class="ms-top">
@@ -586,20 +575,40 @@ function renderMarketSummary() {
       <div class="ms-sentiment ${avg >= 1 ? 'up' : avg <= -1 ? 'down' : ''}">${avg >= 1 ? 'إيجابي' : avg <= -1 ? 'سلبي' : 'متوازن'}</div>
     </div>
     <div class="ms-bar"><span style="width:${upPct}%"></span></div>
-    <div class="ms-legend"><span><i class="dot up"></i>${up} صاعدة</span><span><i class="dot down"></i>${down} هابطة</span></div>
-    <div class="ms-signals" onclick="${isSubscribed ? '' : "showUpgrade('filter')"}">
-      <div><b class="up">${isSubscribed ? buys : '?'}</b><span>إشارات شراء</span></div>
-      <div><b class="down">${isSubscribed ? sells : '?'}</b><span>إشارات بيع</span></div>
+    <div class="ms-legend"><span><i class="dot up"></i>${up} ارتفعت اليوم</span><span><i class="dot down"></i>${down} انخفضت</span></div>
+    <div class="ms-signals" onclick="${isSubscribed ? "setFilter('trend-up')" : "showUpgrade('filter')"}">
+      <div><b class="up">${isSubscribed ? tUp : '?'}</b><span>في اتجاه صاعد</span></div>
+      <div><b class="down">${isSubscribed ? tDown : '?'}</b><span>في اتجاه هابط</span></div>
       ${isSubscribed ? '' : '<div class="ms-pro">برو</div>'}
     </div>`;
 }
+
+function setFilter(f) { document.querySelector(`.filter-btn[data-filter="${f}"]`)?.click(); }
 
 function coinSignalPill(coin, idx) {
   const rank = allCoins.indexOf(coin);
   const visible = isSubscribed || (rank > -1 && rank < APP_CONFIG.free.listSignalsTopN);
   if (!visible) return `<span class="sig-pill sig-lock" title="متاح في برو">${icon('lock')}</span>`;
-  const m = SIGNAL_META[signalCache[coin.id]?.side || quickSignal(coin)];
-  return `<span class="sig-pill sig-${m.cls}">${m.label}</span>`;
+  const s = trendStateNow(coin);
+  if (s === 'unknown') return '';
+  return `<span class="sig-pill sig-${s === 'up' ? 'buy' : 'sell'}">${s === 'up' ? '↗' : '↘'} ${TREND_META[s].label}</span>`;
+}
+
+/* ===== تحميل الاتجاهات في الخلفية + تنبيه تغيّر الاتجاه للمفضلة (برو) ===== */
+let trendsLoading = false;
+async function refreshTrends() {
+  if (trendsLoading || !allCoins.length) return;
+  trendsLoading = true;
+  try {
+    const changed = await loadAllTrends(allCoins);
+    renderCoins(); renderMarketSummary();
+    if (isSubscribed) {
+      for (const ch of changed.filter(x => favorites.includes(x.coin.id))) {
+        sendLocalNotification(`تغيّر اتجاه ${ch.coin.symbol.toUpperCase()}`,
+          `أصبح ${TREND_META[ch.to].long} — السعر ${ch.to === 'up' ? 'تجاوز' : 'كسر'} متوسط ${TREND_PERIOD} يوماً`);
+      }
+    }
+  } finally { trendsLoading = false; }
 }
 
 let lastFocusedElement = null;
@@ -932,7 +941,9 @@ ${buildMarketContext()}
 - أجب بإيجاز ووضوح — أقل من 150 كلمة في الغالب
 - لما يسألك عن عملة بعينها، حللها من البيانات اللي عندك
 - لما يسألك عن استراتيجية، اشرحها بأمثلة بسيطة
-- أضف تنبيهاً مختصراً جداً فقط عند الضرورة، مثل: "القرار النهائي لك"
+- لا تعطِ توصيات شراء أو بيع مؤكدة، ولا تَعِد بربح أو نسبة نجاح. اشرح الاحتمالات والمخاطر بدلاً من ذلك
+- مؤشر الاتجاه في التطبيق (السعر مقارنة بمتوسط 50 يوماً) أداة لإدارة المخاطر وليس للتنبؤ
+- أضف تنبيهاً مختصراً عند الحديث عن صفقة: "ليست نصيحة مالية"
 - لا تنسخ بيانات نصاً — استخدمها في تحليلك`;
 }
 

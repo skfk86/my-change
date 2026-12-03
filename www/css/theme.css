@@ -256,3 +256,9 @@ body.is-pro .pro-chip::after { content: ' ✓'; }
 }
 .grid[style*="none"] { display: none !important; }
 .indicator-chip .val { direction: ltr; }
+.trend-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.trend-facts > div { background: color-mix(in srgb, var(--bg) 60%, transparent); border-radius: 12px; padding: 10px 6px; }
+.trend-facts span { display: block; font-size: 11px; color: var(--muted); }
+.trend-facts b { display: block; font-size: 14px; margin-top: 2px; direction: ltr; font-variant-numeric: tabular-nums; }
+.trend-perf-link { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--brand-2); text-decoration: none; }
+.trend-facts b[dir="rtl"] { direction: rtl; }

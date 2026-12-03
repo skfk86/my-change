@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كيف اختبرنا المؤشر — نبض</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b10;--card:#15151c;--line:rgba(255,255,255,.07);--text:#f5f5f7;--muted:#8e8e9a;--brand:#9b82ff;--up:#16c784;--down:#f6465d}
+@media (prefers-color-scheme: light){:root{--bg:#fff;--card:#f5f5f8;--line:rgba(0,0,0,.08);--text:#111116;--muted:#6e6e7a;--brand:#6a48f2}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;line-height:1.8;padding:20px 16px 48px;max-width:720px;margin-inline:auto}
+a{color:var(--brand)}.back{text-decoration:none;font-size:14px}
+h1{font-size:24px;margin:16px 0 4px}h2{font-size:17px;margin:28px 0 8px}
+p,li{color:var(--muted);font-size:14.5px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin:12px 0}
+.big{font-size:15px;color:var(--text);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--muted);font-weight:600}td:first-child,th:first-child{text-align:right}
+.up{color:var(--up)}.down{color:var(--down)}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">→ رجوع</a>
+<h1>كيف اختبرنا مؤشر الاتجاه</h1>
+<p>نعرض لك هنا النتائج كما هي، بما فيها ما لم ينجح.</p>
+
+<div class="card"><p class="big">الخلاصة: لا يوجد مؤشر يتنبأ بالشراء والبيع بدقة. مؤشر الاتجاه في نبض أداة لتقليل المخاطر، وليس آلة ربح.</p></div>
+
+<h2>ماذا اختبرنا؟</h2>
+<ul>
+<li>شموع ساعة حقيقية من Binance لـ 7 عملات: BTC وETH وBNB وSOL وXRP وADA وDOGE، بين 2019 و2025.</li>
+<li>8 محركات: محرك إشارات قديم، و6 استراتيجيات معروفة (تتبّع الاتجاه، الاختراق، الزخم، الشراء عند التراجع)، ونموذج تعلّم آلي (LightGBM) بـ 22 مؤشراً.</li>
+<li>بيانات تطوير منفصلة عن بيانات الاختبار، ورسوم 0.1% لكل عملية.</li>
+</ul>
+
+<h2>إشارات الشراء/البيع القصيرة: لم تنجح</h2>
+<p>لم يحقق أي محرك ربحاً بعد الرسوم على بيانات لم يرها. نموذج التعلّم الآلي أصاب الاتجاه في نحو 50% من المرات، أي مثل الصدفة.</p>
+
+<h2>مؤشر الاتجاه (متوسط 50 يوماً): يقلّل الهبوط الكبير</h2>
+<p>القاعدة: البقاء في السوق ما دام السعر فوق متوسط 50 يوماً، والخروج عند كسره. مقارنة بالشراء والاحتفاظ:</p>
+<div class="card">
+<table>
+<tr><th>العملة</th><th>الفترة</th><th>أكبر هبوط بالمؤشر</th><th>أكبر هبوط بالاحتفاظ</th><th>العائد بالمؤشر</th><th>العائد بالاحتفاظ</th></tr>
+<tr><td>BTC</td><td>2019–2023</td><td class="down">−58%</td><td class="down">−77%</td><td class="up">+819%</td><td class="up">+359%</td></tr>
+<tr><td>ETH</td><td>2019–2023</td><td class="down">−55%</td><td class="down">−79%</td><td class="up">+932%</td><td class="up">+1071%</td></tr>
+<tr><td>SOL</td><td>2022–2023</td><td class="down">−44%</td><td class="down">−82%</td><td class="up">+165%</td><td class="up">+13%</td></tr>
+<tr><td>ADA</td><td>2022–2023</td><td class="down">−62%</td><td class="down">−80%</td><td class="down">−32%</td><td class="down">−62%</td></tr>
+<tr><td>DOGE</td><td>2024–2025</td><td class="down">−48%</td><td class="down">−69%</td><td class="up">+66%</td><td class="up">+10%</td></tr>
+<tr><td>BNB</td><td>2024–2025</td><td class="down">−28%</td><td class="down">−29%</td><td class="down">−9%</td><td class="up">+6%</td></tr>
+<tr><td>XRP</td><td>2022–2023</td><td class="down">−54%</td><td class="down">−42%</td><td class="down">−37%</td><td class="up">+86%</td></tr>
+</table>
+</div>
+<ul>
+<li>قلّل أكبر هبوط في 6 من 7 عملات.</li>
+<li>العائد مختلط: أفضل من الاحتفاظ في 4 عملات، وأسوأ في 3.</li>
+<li>يعمل على مدى أسابيع وأشهر، ويعطي إشارات خاطئة كثيرة في الأسواق المتذبذبة.</li>
+<li>النتائج السابقة لا تضمن نتائج مستقبلية.</li>
+</ul>
+
+<h2>كيف تستخدمه؟</h2>
+<p>كمرشد للحذر: الاتجاه الهابط يعني أن أكبر موجات الهبوط تاريخياً حدثت في هذه الحالة. لا تعتمد عليه وحده، ولا تخاطر بمال لا تحتمل خسارته.</p>
+
+<p style="font-size:12px;margin-top:32px">ليس نصيحة مالية. كود الاختبار متاح للمراجعة في مستودع المشروع (tools/backtest).</p>
+</body>
+</html>

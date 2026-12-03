@@ -46,9 +46,9 @@ const Premium = (() => {
 
 /* ===== بوابة الاشتراك: عنوان مخصّص حسب الميزة المطلوبة ===== */
 const UPGRADE_REASONS = {
-  signal: 'انتهت إشاراتك المجانية لليوم',
-  levels: 'اعرف نقطة الدخول والهدف ووقف الخسارة',
-  filter: 'اكتشف كل فرص الشراء والبيع في السوق',
+  signal: 'اتجاه كل العملات بلا حدود',
+  filter: 'اعرف أي العملات في اتجاه صاعد الآن',
+  trend:  'تنبيه فوري عند تغيّر اتجاه عملاتك',
   chat:   'انتهت رسائلك المجانية لليوم',
   alerts: 'تنبيهات سعرية غير محدودة',
   daily:  'ملخص صباحي بأهم تحركات السوق',
@@ -62,8 +62,8 @@ function renderPaywall(reason) {
   el.innerHTML = `
     <div class="pw-hero">
       <div class="pw-badge">نبض برو</div>
-      <h2>${UPGRADE_REASONS[reason] || 'قرارات أوضح، في كل صفقة'}</h2>
-      <p>إشارات شراء وبيع غير محدودة لكل العملات، مع الأهداف ووقف الخسارة.</p>
+      <h2>${UPGRADE_REASONS[reason] || 'تابع السوق بوعي أكبر'}</h2>
+      <p>اتجاه كل العملات، وتنبيه عند تغيّره، ومساعد ذكي بلا حدود.</p>
     </div>
     <div class="pw-table">
       <div class="pw-row pw-head"><span></span><span>مجاني</span><span>برو</span></div>
@@ -111,7 +111,7 @@ function renderPaywall(reason) {
   };
 
   // فلاتر الإشارة للمشتركين فقط
-  document.querySelectorAll('.filter-btn[data-filter="buy"], .filter-btn[data-filter="sell"]').forEach(btn => {
+  document.querySelectorAll('.filter-btn[data-filter="trend-up"], .filter-btn[data-filter="trend-down"]').forEach(btn => {
     btn.addEventListener('click', e => {
       if (Premium.isPro()) return;
       e.stopImmediatePropagation();
@@ -121,5 +121,5 @@ function renderPaywall(reason) {
 
   // إعادة رسم الإشارات عند تغيّر حالة الاشتراك
   const _activate = activateSubscription;
-  activateSubscription = function () { _activate(); Object.keys(signalCache).forEach(k => delete signalCache[k]); renderMarketSummary(); };
+  activateSubscription = function () { _activate(); renderCoins(); renderMarketSummary(); };
 })();

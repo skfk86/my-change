@@ -6,10 +6,10 @@ const APP_CONFIG = {
 
   // ما يحصل عليه المستخدم المجاني يومياً
   free: {
-    signalsPerDay: 3,        // كشف إشارة شراء/بيع كاملة لعملة
+    signalsPerDay: 3,        // عرض بطاقة الاتجاه لعملة في صفحتها
     chatPerDay: 5,           // رسائل المساعد الذكي
     maxPriceAlerts: 1,       // تنبيهات سعرية نشطة
-    listSignalsTopN: 3,      // أول N عملات تظهر إشارتها في القائمة
+    listSignalsTopN: 3,      // أول N عملات يظهر اتجاهها في القائمة
   },
 
   plans: {
@@ -19,13 +19,14 @@ const APP_CONFIG = {
 
   // مقارنة الخطط (تظهر في شاشة الاشتراك)
   features: [
-    { label: 'أسعار حيّة ورسوم شموع',           free: true,  pro: true },
-    { label: 'إشارات شراء/بيع',                  free: '3 يومياً', pro: 'غير محدودة' },
-    { label: 'إشارات كل العملات في القائمة',      free: false, pro: true },
-    { label: 'فلترة السوق حسب الإشارة',           free: false, pro: true },
-    { label: 'تحليل متعدد الفريمات + أهداف',      free: false, pro: true },
-    { label: 'المساعد الذكي',                     free: '5 رسائل', pro: 'غير محدود' },
-    { label: 'تنبيهات سعرية',                     free: '1',     pro: 'غير محدودة' },
-    { label: 'ملخص صباحي يومي',                   free: false, pro: true },
+    { label: 'أسعار حيّة ورسوم شموع',          free: true,      pro: true },
+    { label: 'اتجاه العملة (متوسط 50 يوماً)',   free: '3 يومياً', pro: 'غير محدود' },
+    { label: 'الاتجاه لكل العملات في القائمة',   free: false,     pro: true },
+    { label: 'تنبيه عند تغيّر اتجاه المفضلة',    free: false,     pro: true },
+    { label: 'فلترة السوق حسب الاتجاه',          free: false,     pro: true },
+    { label: 'المساعد الذكي',                    free: '5 رسائل', pro: 'غير محدود' },
+    { label: 'تنبيهات سعرية',                    free: '1',       pro: 'غير محدودة' },
+    { label: 'ملخص صباحي يومي',                  free: false,     pro: true },
   ],
+
 };
